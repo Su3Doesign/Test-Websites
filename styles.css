@@ -1,0 +1,1814 @@
+/* ============================================================
+   v2.5 — STYLES
+   Sea-breeze palette + real liquid glass + four-layer parallax
+   ============================================================ */
+
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root {
+  /* Sea-breeze base — fresh, marine, alive (never muddy) */
+  --bg-deepest:  #04141A;     /* near-black with marine teal undertone */
+  --bg-deep:     #062028;     /* abyssal sea */
+  --bg-sea:      #0A3540;     /* mid sea */
+  --bg-lagoon:   #0F4F58;     /* shallow lagoon */
+  --bg-mist:     #1A6B6B;     /* mist-on-water */
+
+  /* Sex-on-the-beach orange — warm punctuation, used sparingly */
+  --sotb-deep:   #C24820;
+  --sotb:        #E86A2C;
+  --sotb-soft:   #F08755;
+
+  /* Royal gold — for the strawhat treatment */
+  --hat-gold:    #E8B547;
+  --hat-glow:    #F4CB6A;
+
+  /* Tertiary accents (saffron rule — used like spice) */
+  --lime:        #B8D470;
+  --berry-deep:  #4A1A3D;
+  --berry:       #7A2C5C;
+
+  /* Paper / cream */
+  --paper:       #F4ECD8;
+  --paper-soft:  #C9C0AB;
+
+  /* Live theme variables (swapped per section by scroll.js) */
+  --bg-current:        var(--bg-deepest);
+  --accent-current:    var(--hat-gold);
+  --aurora-a-current:  var(--bg-lagoon);
+  --aurora-b-current:  var(--berry);
+
+  /* Glass tokens */
+  --glass-tint-light:  rgba(244, 236, 216, 0.07);
+  --glass-tint-strong: rgba(244, 236, 216, 0.10);
+  --glass-edge:        rgba(244, 236, 216, 0.18);
+  --glass-edge-strong: rgba(244, 236, 216, 0.30);
+  --glass-spec:        rgba(244, 236, 216, 0.40);
+  --glass-shadow-bot:  rgba(0, 0, 0, 0.35);
+
+  /* Tinted shadows (skill rule: shadow tints background hue) */
+  --shadow-sea:    0 30px 60px -20px rgba(4, 20, 26, 0.6);
+  --shadow-amber:  0 30px 60px -20px rgba(40, 25, 8, 0.55);
+  --shadow-twi:    0 30px 60px -20px rgba(20, 10, 30, 0.55);
+
+  /* Easings (skill: spring physics, never linear) */
+  --ease-decel:     cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-grade:     cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-soft:      cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   2. RESET + BASE
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+
+body {
+  background: var(--bg-current);
+  color: var(--paper);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-x: hidden;
+  cursor: none;
+  min-height: 100dvh;
+  transition: background 1.6s var(--ease-grade);
+}
+
+/* Theme themes — colors flex per section as you scroll */
+body[data-theme="hero"] {
+  --bg-current: var(--bg-deepest);
+  --accent-current: var(--hat-gold);
+  --aurora-a-current: var(--bg-lagoon);
+  --aurora-b-current: var(--bg-deep);
+}
+body[data-theme="craft"] {
+  --bg-current: var(--bg-deep);
+  --accent-current: var(--hat-gold);
+  --aurora-a-current: var(--berry);
+  --aurora-b-current: var(--sotb);
+}
+body[data-theme="fudo"] {
+  --bg-current: var(--bg-sea);
+  --accent-current: var(--hat-gold);
+  --aurora-a-current: var(--berry);
+  --aurora-b-current: var(--bg-lagoon);
+}
+body[data-theme="pagoda"] {
+  --bg-current: var(--bg-deep);
+  --accent-current: var(--sotb);
+  --aurora-a-current: var(--sotb);
+  --aurora-b-current: var(--bg-mist);
+}
+body[data-theme="koi"] {
+  --bg-current: var(--bg-lagoon);
+  --accent-current: var(--lime);
+  --aurora-a-current: var(--lime);
+  --aurora-b-current: var(--bg-sea);
+}
+body[data-theme="philosophy"] {
+  --bg-current: var(--bg-deep);
+  --accent-current: var(--hat-gold);
+  --aurora-a-current: var(--bg-sea);
+  --aurora-b-current: var(--berry);
+}
+body[data-theme="closer"] {
+  --bg-current: var(--bg-deepest);
+  --accent-current: var(--sotb);
+  --aurora-a-current: var(--berry);
+  --aurora-b-current: var(--sotb);
+}
+
+@media (max-width: 768px) {
+  body { cursor: auto; }
+}
+
+::selection { background: var(--hat-gold); color: var(--bg-deepest); }
+
+img, video, svg { max-width: 100%; display: block; }
+
+a { color: inherit; text-decoration: none; }
+
+/* Atmospheric grain — fixed, pointer-events-none, never on scroll containers */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ============================================================
+   3. CUSTOM CURSOR
+   ============================================================ */
+.cursor-dot, .cursor-ring {
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--paper);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--paper);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.32s var(--ease-decel),
+              height 0.32s var(--ease-decel),
+              border-color 0.32s var(--ease-decel);
+}
+.cursor-ring.hover {
+  width: 60px; height: 60px;
+  border-color: var(--hat-glow);
+}
+@media (max-width: 768px) {
+  .cursor-dot, .cursor-ring { display: none; }
+}
+
+/* ============================================================
+   4. THREE.JS SCENE CANVAS
+   ============================================================ */
+#sceneCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 1;  /* above bg, below glass UI */
+}
+@media (max-width: 768px) {
+  #sceneCanvas { display: none; }
+}
+
+/* ============================================================
+   5. AURORA ORBS — atmospheric depth behind sections
+   ============================================================ */
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+.aurora-jade   { background: radial-gradient(circle, var(--bg-lagoon), transparent 65%); }
+.aurora-sea    { background: radial-gradient(circle, var(--bg-sea), transparent 65%); }
+.aurora-mist   { background: radial-gradient(circle, var(--bg-mist), transparent 65%); }
+.aurora-berry  { background: radial-gradient(circle, var(--berry), transparent 65%); }
+.aurora-sotb   { background: radial-gradient(circle, var(--sotb), transparent 65%); opacity: 0.45; }
+.aurora-lime   { background: radial-gradient(circle, var(--lime), transparent 65%); opacity: 0.45; }
+.aurora-gold   { background: radial-gradient(circle, var(--hat-gold), transparent 65%); opacity: 0.4; }
+
+@keyframes drift1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(50px,-40px) scale(1.12); } }
+@keyframes drift2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-40px,50px) scale(1.08); } }
+@keyframes drift3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(30px,30px) scale(1.1); } }
+
+/* ============================================================
+   6. LIQUID GLASS — the real 5-layer technique
+   .glass = container; sub-elements stack as separate layers
+   ============================================================ */
+.glass,
+.glass-pill,
+.glass-pill-mini {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.glass {
+  border-radius: 16px;
+  box-shadow: var(--shadow-sea), 0 0 0 0.5px var(--glass-edge);
+}
+.glass-pill {
+  border-radius: 100px;
+  box-shadow: 0 14px 32px -12px rgba(4, 20, 26, 0.55), 0 0 0 0.5px var(--glass-edge);
+}
+.glass-pill-mini {
+  border-radius: 100px;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+}
+
+/* Layer 1 — REFRACTION (the actual liquid glass trick) */
+.glass-refract {
+  position: absolute; inset: 0;
+  backdrop-filter: blur(2px) saturate(170%) brightness(1.04);
+  -webkit-backdrop-filter: blur(2px) saturate(170%) brightness(1.04);
+  filter: url(#liquid-refract);
+  z-index: 1;
+  border-radius: inherit;
+}
+.glass-pill .glass-refract,
+.glass-pill-mini .glass-refract { border-radius: inherit; }
+
+/* Layer 2 — CHROMATIC ABERRATION (edges absorb tint from below) */
+.glass-chromatic {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 25% 15%, rgba(232, 181, 71, 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 85%, rgba(232, 106, 44, 0.07) 0%, transparent 55%);
+  z-index: 2;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Layer 3 — SPECULAR HIGHLIGHT (top-edge glint) */
+.glass-specular {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 28%;
+  background: linear-gradient(180deg,
+    var(--glass-spec) 0%,
+    rgba(244, 236, 216, 0.08) 60%,
+    transparent 100%);
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.7;
+}
+.glass-pill .glass-specular,
+.glass-pill-mini .glass-specular {
+  height: 50%;
+  border-radius: inherit;
+}
+
+/* Layer 4 — FROST GRAIN (slight surface texture, "Floria mood") */
+.glass-frost {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.04;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  mix-blend-mode: overlay;
+}
+
+/* Layer 5 — INNER SHADOW + 1px HAIRLINE (depth + edge) */
+.glass::after,
+.glass-pill::after,
+.glass-pill-mini::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 var(--glass-shadow-bot),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(0, 0, 0, 0.12);
+  z-index: 6;
+  pointer-events: none;
+}
+.glass::before,
+.glass-pill::before,
+.glass-pill-mini::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--glass-edge);
+  z-index: 7;
+  pointer-events: none;
+}
+
+/* Glass content wrapper (always above all layers) */
+.glass-content,
+.pill-content {
+  position: relative;
+  z-index: 8;
+}
+
+/* Pill specific content layout */
+.pill-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.glass-pill-mini .pill-content {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+}
+
+/* ============================================================
+   7. TYPOGRAPHY HELPERS
+   ============================================================ */
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-current);
+  opacity: 0.85;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.6s var(--ease-decel);
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 28px; height: 1px;
+  background: var(--accent-current);
+  margin-right: 0.85rem;
+  transition: background 0.6s var(--ease-decel);
+}
+
+em {
+  font-style: italic;
+  font-family: 'Fraunces', serif;
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 400;
+  color: var(--accent-current);
+  transition: color 0.6s var(--ease-decel);
+}
+
+/* ============================================================
+   8. REVEAL — staggered fade-up via custom property cascade
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease-decel), transform 0.9s var(--ease-decel);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
+   9. HEAT LENS — hero title soft warm refraction
+   Smaller radius (220px), softer feathering via radial mask
+   so the edge of the lens doesn't show as a hard circle.
+   ============================================================ */
+.heat-lens {
+  position: fixed;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.75);
+  transition: opacity 0.45s var(--ease-decel), transform 0.45s var(--ease-decel);
+  backdrop-filter: blur(3.5px) brightness(1.08) saturate(1.12) contrast(1.04);
+  -webkit-backdrop-filter: blur(3.5px) brightness(1.08) saturate(1.12) contrast(1.04);
+  background:
+    radial-gradient(circle, rgba(244, 203, 106, 0.10) 0%, rgba(244, 203, 106, 0.04) 35%, transparent 70%);
+  /* Mask provides feathering — fully opaque at center, fades to transparent at edge */
+  -webkit-mask: radial-gradient(circle, #000 25%, rgba(0,0,0,0.7) 50%, transparent 80%);
+          mask: radial-gradient(circle, #000 25%, rgba(0,0,0,0.7) 50%, transparent 80%);
+}
+.heat-lens.active { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* ============================================================
+   10. HERO — four-layer parallax composition
+   ============================================================ */
+.hero {
+  position: relative;
+  min-height: 100dvh;
+  padding: 7vh 6vw 12vh;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Background video (very dim, behind atmospheric layer) */
+.hero-video-bg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: -3;
+  opacity: 0.18;
+  mix-blend-mode: lighten;
+}
+
+/* Sea-breeze gradient overlay */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(15, 79, 88, 0.4) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 70%, rgba(122, 44, 92, 0.2) 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg-deepest) 0%, var(--bg-deep) 50%, var(--bg-deepest) 100%);
+}
+
+/* The white-bright atmospheric light (top-left), not literal sun */
+.atmos-light {
+  position: absolute;
+  top: -10%; left: -10%;
+  width: 50vw; height: 50vw;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(244, 236, 216, 0.18) 0%, rgba(244, 203, 106, 0.06) 30%, transparent 60%);
+  filter: blur(20px);
+  animation: atmos-breath 12s ease-in-out infinite;
+}
+@keyframes atmos-breath {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.05); }
+}
+
+/* BG TYPOGRAPHY — your name, huge, faded, behind everything */
+.bg-name {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding: 0 4vw;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(8rem, 22vw, 22rem);
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+  color: rgba(244, 236, 216, 0.025);
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+}
+.bg-name-row { display: block; }
+.bg-name-row.top { text-align: left; transform: translateX(-3%); }
+.bg-name-row.bot { text-align: right; transform: translateX(3%); margin-top: -0.06em; }
+
+/* Decorative flowers (between hat and glass) */
+.flowers {
+  position: absolute; inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.flower {
+  position: absolute;
+  width: 90px; height: 90px;
+  background: radial-gradient(circle at 50% 50%, var(--sotb) 0%, var(--berry) 60%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(calc(var(--depth, 0.5) * 6px));
+  opacity: calc(0.3 + var(--depth, 0.5) * 0.4);
+  mix-blend-mode: screen;
+}
+.flower.f1 { top: 18%; left: 14%; width: 110px; height: 110px; background: radial-gradient(circle, var(--lime), transparent 65%); }
+.flower.f2 { top: 60%; left: 8%;  width: 80px;  height: 80px;  background: radial-gradient(circle, var(--sotb), transparent 65%); }
+.flower.f3 { top: 30%; right: 25%; width: 100px; height: 100px; background: radial-gradient(circle, var(--berry), transparent 65%); }
+.flower.f4 { top: 70%; right: 18%; width: 70px;  height: 70px;  background: radial-gradient(circle, var(--hat-glow), transparent 65%); }
+
+/* HERO TOP META BAR */
+.hero-meta-top {
+  position: absolute; top: 4vh; left: 6vw; right: 6vw;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 2rem;
+  z-index: 5;
+}
+.hero-mark {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--hat-gold);
+  letter-spacing: 0.02em;
+}
+.hero-mark .mark-glyph em { color: inherit; font-weight: 700; }
+.hero-mark sup { font-size: 0.6em; vertical-align: super; opacity: 0.7; }
+
+.hero-nav {
+  display: flex; gap: 2.2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+}
+.hero-nav a { transition: color 0.3s var(--ease-decel); }
+.hero-nav a:hover { color: var(--hat-glow); }
+
+/* HERO TAB (right edge, vertical) */
+.hero-tab {
+  position: fixed; right: 0; top: 30%;
+  z-index: 10;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--bg-deepest);
+  background: var(--paper);
+  padding: 1.2rem 0.55rem;
+  border-radius: 6px 0 0 6px;
+  text-decoration: none;
+  box-shadow: var(--shadow-sea);
+  transition: padding 0.4s var(--ease-decel), background 0.3s var(--ease-decel);
+}
+.hero-tab:hover { padding: 1.8rem 0.65rem; background: var(--hat-glow); }
+.hero-tab .tab-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--bg-deepest);
+  margin-bottom: 0.5rem;
+}
+
+/* HERO TITLE (foreground, z-index 5) */
+.hero-title {
+  position: relative;
+  z-index: 5;
+  max-width: 22ch;
+}
+.hero-title .name-fr {
+  display: block;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+  color: var(--hat-gold);
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.hero-title .name-bold {
+  display: block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(4rem, 12vw, 11rem);
+  color: var(--paper);
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  margin-top: -0.03em;
+}
+
+.hero-tagline {
+  position: absolute;
+  right: 6vw; top: 38%;
+  max-width: 22ch;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  color: var(--paper-soft);
+  line-height: 1.5;
+  z-index: 5;
+}
+.hero-tagline em { color: var(--hat-gold); }
+
+/* HERO GLASS CARD — the Floria-mood frosted version */
+.hero-card {
+  position: absolute;
+  left: 6vw; bottom: 8vh;
+  max-width: 30ch;
+  z-index: 5;
+}
+.hero-card .glass-content { padding: 1.6rem 1.7rem 1.4rem; }
+.hero-card .card-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--hat-gold);
+  margin-bottom: 0.6rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.hero-card p {
+  color: var(--paper);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.hero-card .card-divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--hat-gold), transparent);
+  margin: 0.85rem 0 0.7rem;
+  opacity: 0.45;
+}
+.hero-card .card-quote {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: 0.78rem;
+  color: var(--paper-soft);
+  opacity: 0.85;
+  text-align: center;
+}
+.hero-card .card-quote em { color: var(--paper-soft); }
+
+.hero-scroll {
+  position: absolute; bottom: 4vh; left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+  opacity: 0.6;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+}
+.hero-scroll::before {
+  content: ''; width: 1px; height: 32px;
+  background: linear-gradient(180deg, var(--paper-soft) 0%, transparent 100%);
+  animation: scrollHint 2.4s ease-in-out infinite;
+}
+@keyframes scrollHint {
+  0%, 100% { transform: scaleY(0.4); transform-origin: top; opacity: 0.3; }
+  50%      { transform: scaleY(1);   transform-origin: top; opacity: 0.7; }
+}
+
+/* ============================================================
+   11. MANIFESTO PIN
+   ============================================================ */
+.manifesto-pin {
+  position: relative;
+  height: 380vh;
+  background: var(--bg-current);
+  transition: background 1.6s var(--ease-grade);
+}
+.manifesto-pin .pin-stage {
+  position: sticky; top: 0;
+  height: 100vh;
+  display: flex; align-items: center;
+  overflow: hidden;
+}
+.manifesto-pin .aurora-1 { width: 700px; height: 700px; top: 50%; left: 30%; transform: translate(-50%,-50%); animation: drift1 18s ease-in-out infinite; }
+.manifesto-pin .aurora-2 { width: 540px; height: 540px; top: 50%; right: 8%; animation: drift2 22s ease-in-out infinite; }
+
+.manifesto-track {
+  display: flex;
+  align-items: center;
+  gap: 12vw;
+  padding: 0 14vw;
+  will-change: transform;
+}
+.manifesto-frag {
+  flex: 0 0 auto;
+  display: flex; flex-direction: column; gap: 1.4rem;
+  min-width: 38vw;
+  transition: opacity 0.5s var(--ease-decel);
+}
+.manifesto-frag .pill { align-self: flex-start; }
+.manifesto-frag h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(2.5rem, 5.5vw, 5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--paper);
+  max-width: 22ch;
+}
+.manifesto-frag .frag-sub {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  color: var(--paper-soft);
+  max-width: 32ch;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* ============================================================
+   12. CRAFT PIN — chest reveal stages
+   ============================================================ */
+.craft-pin {
+  position: relative;
+  min-height: 480vh;
+  background: var(--bg-current);
+  transition: background 1.6s var(--ease-grade);
+  --craft-progress: 0;
+}
+.craft-pin .pin-stage {
+  position: sticky; top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+}
+.craft-pin .aurora-1 { width: 900px; height: 900px; top: 50%; left: 30%; transform: translate(-50%,-50%); animation: drift1 26s ease-in-out infinite; }
+.craft-pin .aurora-2 { width: 600px; height: 600px; top: 50%; right: 15%; animation: drift2 22s ease-in-out infinite; opacity: 0.4; }
+
+.craft-stage {
+  position: absolute;
+  inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 0 6vw;
+}
+/* Progressive — driven by --craft-progress (set in scroll.js scroll-bound)
+   Stages are SEQUENTIAL not simultaneous:
+   0.00–0.40: stage-1 full, stage-2 invisible
+   0.40–0.55: stage-1 fades out, stage-2 still invisible  
+   0.55–0.85: stage-1 gone, stage-2 fades in
+   0.85–1.00: stage-2 full, glow bloomed */
+.craft-stage-1 {
+  z-index: 2;
+  opacity: clamp(0, calc((0.55 - var(--craft-progress)) / 0.15), 1);
+}
+.craft-stage-2 {
+  z-index: 3;
+  opacity: clamp(0, calc((var(--craft-progress) - 0.55) / 0.30), 1);
+}
+
+.craft-text {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(2.4rem, 6vw, 5.4rem);
+  line-height: 1.1;
+  color: var(--paper);
+  max-width: 18ch;
+  letter-spacing: -0.01em;
+}
+.craft-sub {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  color: var(--paper-soft);
+  margin-top: 2rem;
+  max-width: 38ch;
+  opacity: 0.8;
+}
+
+/* Glow text — text-shadow + scale interpolated by --craft-progress.
+   Starts dim at progress 0, fully blooming at progress 1. */
+.craft-glow-text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.8rem, 11vw, 11.5rem);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--paper);
+  transform: scale(calc(0.92 + var(--craft-progress) * 0.08));
+  text-shadow:
+    0 0 calc(30px * var(--craft-progress))  rgba(244, 203, 106, calc(0.55 * var(--craft-progress))),
+    0 0 calc(80px * var(--craft-progress))  rgba(232, 181, 71, calc(0.34 * var(--craft-progress))),
+    0 0 calc(160px * var(--craft-progress)) rgba(232, 181, 71, calc(0.22 * var(--craft-progress)));
+}
+.craft-glow-text em { color: var(--hat-gold); }
+.craft-glow-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--hat-gold);
+  margin-top: 2.4rem;
+  opacity: calc(0.75 * var(--craft-progress));
+}
+.craft-glow-bleed {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(244, 203, 106, 0.22) 0%, transparent 55%);
+  opacity: var(--craft-progress);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ============================================================
+   13. CASE STUDY layout (Fudo Myo, Romance Dawn, Koi Pond)
+   ============================================================ */
+.case {
+  position: relative;
+  padding: 14vh 6vw;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 22% 1fr;
+  gap: 4vw;
+  overflow: hidden;
+  background: var(--bg-current);
+  transition: background 1.6s var(--ease-grade);
+}
+.case .aurora-1 { width: 600px; height: 600px; top: 20%; left: -10%; animation: drift1 22s ease-in-out infinite; opacity: 0.4; }
+.case .aurora-2 { width: 500px; height: 500px; bottom: 10%; right: -5%; animation: drift2 26s ease-in-out infinite; opacity: 0.35; }
+
+@media (max-width: 900px) {
+  .case { grid-template-columns: 1fr; padding: 8vh 5vw; }
+}
+
+.case-meta {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  gap: 1.5rem;
+  align-self: start;
+  position: sticky;
+  top: 14vh;
+}
+@media (max-width: 900px) { .case-meta { position: static; } }
+.case-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--paper);
+}
+.case-name-jp {
+  display: block;
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 400;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  color: var(--accent-current);
+  margin-top: 0.4rem;
+  letter-spacing: 0.05em;
+  transition: color 0.6s var(--ease-decel);
+}
+.case-desc {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+  line-height: 1.5;
+  color: var(--paper-soft);
+  opacity: 0.85;
+  max-width: 32ch;
+}
+.case-stack {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-current);
+  display: flex; flex-direction: column; gap: 0.45rem;
+  border-top: 1px solid rgba(244, 236, 216, 0.18);
+  padding-top: 1rem;
+  opacity: 0.85;
+  transition: color 0.6s var(--ease-decel);
+}
+
+.case-frames {
+  position: relative; z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: minmax(180px, auto);
+  gap: 1.2rem;
+}
+@media (max-width: 900px) {
+  .case-frames { grid-template-columns: 1fr; }
+}
+
+.frame {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(4, 20, 26, 0.4);
+  isolation: isolate;
+}
+.frame img, .frame video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.8s var(--ease-decel);
+}
+.frame.f-wide { grid-column: span 6; aspect-ratio: 21/9; }
+.frame.f-half { grid-column: span 3; aspect-ratio: 4/3; }
+@media (max-width: 900px) {
+  .frame.f-wide, .frame.f-half { grid-column: span 1; aspect-ratio: 4/3; }
+}
+.frame-label {
+  position: absolute;
+  left: 0.9rem; top: 0.9rem;
+  z-index: 2;
+}
+.frame.ken-burns img {
+  animation: kenBurns 18s var(--ease-grade) infinite alternate;
+}
+@keyframes kenBurns {
+  0%   { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.06) translate(-1.2%, -0.8%); }
+}
+
+/* ============================================================
+   14. PROCESS — pipeline arrows
+   ============================================================ */
+.process {
+  padding: 18vh 6vw;
+  background: var(--bg-current);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: background 1.6s var(--ease-grade);
+}
+.process .aurora-1 { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: drift3 28s ease-in-out infinite; opacity: 0.35; }
+.process h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  color: var(--paper);
+  letter-spacing: -0.01em;
+  max-width: 24ch;
+  margin: 1.2rem auto 3rem;
+  position: relative; z-index: 2;
+}
+.pipeline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-current);
+  position: relative; z-index: 2;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  transition: color 0.6s var(--ease-decel);
+}
+.pipeline .step { opacity: 0.95; }
+.pipeline .arrow {
+  color: var(--paper-soft);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.5s var(--ease-decel), transform 0.5s var(--ease-decel);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.process.in .pipeline .arrow { opacity: 0.7; transform: translateX(0); }
+
+/* ============================================================
+   15. PORTFOLIO REVEAL
+   ============================================================ */
+.portfolio-reveal {
+  position: relative;
+  min-height: 130vh;
+  padding: 18vh 6vw;
+  background: var(--bg-current);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background 1.6s var(--ease-grade);
+}
+.portfolio-reveal .aurora-1 { width: 900px; height: 900px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: drift1 30s ease-in-out infinite; opacity: 0.4; }
+
+.pf-wire-row {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -42%);
+  display: flex;
+  gap: clamp(2.5rem, 6.5vw, 6rem);
+  z-index: 2;
+  pointer-events: none;
+}
+.pf-wire {
+  width: clamp(80px, 9.5vw, 150px);
+  height: clamp(80px, 9.5vw, 150px);
+  opacity: 0;
+  transform: scale(0.4) rotate(-18deg);
+  transition: opacity 0.8s var(--ease-decel), transform 1s var(--ease-overshoot);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+.portfolio-reveal[data-pf="wire"] .pf-wire,
+.portfolio-reveal[data-pf="glitch"] .pf-wire {
+  opacity: 1; transform: scale(1) rotate(0deg);
+}
+.portfolio-reveal[data-pf="glitch"] .pf-wire {
+  opacity: 0.22;
+  transition-delay: 0s;
+}
+.pf-wire svg { width: 100%; height: 100%; overflow: visible; }
+.pf-wire .ring-outer { fill: none; stroke: var(--hat-gold); stroke-width: 1.2; stroke-dasharray: 3 6; opacity: 0.85; }
+.pf-wire .ring-inner { fill: none; stroke: var(--hat-glow); stroke-width: 1.4; opacity: 0.9; }
+.pf-wire .vertex { fill: var(--hat-glow); }
+.pf-wire .crosshair { stroke: var(--hat-gold); stroke-width: 0.8; opacity: 0.5; }
+
+.portfolio-marker {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.5rem, 11vw, 11rem);
+  letter-spacing: 0.06em;   /* positive tracking opens O counters wide */
+  line-height: 0.9;
+  color: var(--paper);
+  position: relative; z-index: 3;
+  text-align: center;
+  margin-top: 2rem;
+}
+.portfolio-marker .letter,
+.portfolio-marker .zero {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.6s var(--ease-decel), transform 0.6s var(--ease-decel);
+  transition-delay: calc(var(--i, 0) * 65ms);
+}
+.portfolio-marker .zero {
+  color: var(--hat-gold);
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+}
+.portfolio-reveal[data-pf="glitch"] .portfolio-marker .letter,
+.portfolio-reveal[data-pf="glitch"] .portfolio-marker .zero {
+  opacity: 1; transform: translateY(0);
+}
+.portfolio-sub {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  color: var(--paper-soft);
+  opacity: 0.85;
+  margin-top: 1.5rem;
+  text-align: center;
+  position: relative; z-index: 3;
+  max-width: 38ch;
+}
+
+/* ============================================================
+   16. PHILOSOPHY giant word
+   ============================================================ */
+.philosophy {
+  position: relative;
+  padding: 20vh 6vw;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 22%;
+  gap: 4vw;
+  align-items: center;
+  background: var(--bg-current);
+  overflow: hidden;
+  transition: background 1.6s var(--ease-grade);
+}
+@media (max-width: 900px) { .philosophy { grid-template-columns: 1fr; } }
+.philosophy .aurora-1 { width: 800px; height: 800px; top: 50%; left: 30%; transform: translate(-50%,-50%); animation: drift1 30s ease-in-out infinite; opacity: 0.3; }
+
+.giant-word-wrap {
+  position: relative;
+  text-align: left;
+  --mx: 50%; --my: 50%;
+}
+.giant-word {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(5rem, 18vw, 18rem);
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+  color: rgba(244, 236, 216, 0.05);
+  background: radial-gradient(circle 320px at var(--mx) var(--my),
+    var(--hat-glow) 0%, var(--hat-gold) 35%, rgba(244, 236, 216, 0.05) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  position: relative; z-index: 2;
+  cursor: none;
+}
+.giant-sub {
+  margin-top: 2rem;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  color: var(--paper-soft);
+  max-width: 48ch;
+  line-height: 1.55;
+  opacity: 0.85;
+  position: relative; z-index: 2;
+}
+.sensei {
+  position: relative;
+  width: 100%; max-width: 360px;
+  justify-self: end; align-self: end;
+  z-index: 2;
+}
+.sensei img {
+  width: 100%; height: auto;
+  opacity: 0.25;
+  filter: grayscale(0.4) brightness(1.05);
+  transition: opacity 0.6s var(--ease-decel), filter 0.6s var(--ease-decel);
+}
+.sensei.near img { opacity: 0.6; filter: grayscale(0) brightness(1.1); }
+.sensei-caption {
+  position: absolute;
+  bottom: -2.4rem; right: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hat-gold);
+  opacity: 0.7;
+}
+
+/* ============================================================
+   17. CLIENTS / INFINITY GRID
+   ============================================================ */
+.clients {
+  position: relative;
+  padding: 0 0 8vh;
+  background: var(--bg-current);
+  overflow: hidden;
+  transition: background 1.6s var(--ease-grade);
+}
+.clients-intro {
+  padding: 14vh 6vw 7vh;
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.clients-intro h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  color: var(--paper);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  max-width: 22ch;
+  margin-top: 1.2rem;
+}
+.clients-intro p {
+  margin-top: 1.5rem;
+  max-width: 60ch;
+  color: var(--paper-soft);
+  font-size: clamp(0.92rem, 1.1vw, 1rem);
+  line-height: 1.7;
+  opacity: 0.85;
+}
+
+/* ============================================================
+   17b. INFINITY GRID — 5D floating cards
+   Each card is an individual file. Rows per brand.
+   Cards rotate toward cursor. Live media. Map nav. Click-expand.
+   ============================================================ */
+.inf-stage {
+  position: relative;
+  width: 100%;
+  height: 90vh;
+  min-height: 700px;
+  overflow: hidden;
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+  background: radial-gradient(ellipse at 50% 60%, rgba(10, 53, 64, 0.3) 0%, transparent 70%);
+}
+.inf-stage::before,
+.inf-stage::after {
+  content: ''; position: absolute; left: 0; right: 0;
+  height: 20%; pointer-events: none; z-index: 5;
+}
+.inf-stage::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--bg-current, #04141A), transparent);
+}
+.inf-stage::after {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--bg-current, #04141A), transparent);
+}
+
+.inf-world {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Individual file card */
+.inf-card {
+  position: absolute;
+  width: 260px;
+  height: 390px;   /* 2:3 vertical — mythical tier */
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(4, 20, 26, 0.45);
+  border: 1px solid rgba(244, 236, 216, 0.07);
+  transform: translate(-50%, -50%);
+  transition:
+    border-color 0.35s var(--ease-decel),
+    box-shadow 0.35s var(--ease-decel),
+    opacity 0.3s var(--ease-decel);
+  cursor: none;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  /* Card perspective rotation handled by JS (transform: rotateX/Y) */
+}
+.inf-card.hot {
+  border-color: var(--brand, var(--hat-gold));
+  box-shadow:
+    0 0 0 1px var(--brand, var(--hat-gold)),
+    0 20px 60px -16px var(--brand, var(--hat-gold)),
+    0 0 100px -20px rgba(232, 181, 71, 0.12);
+  z-index: 4;
+}
+.inf-card .media {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-decel);
+}
+.inf-card:hover .media { transform: scale(1.04); }
+.inf-card .scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.8) 100%);
+  z-index: 2; pointer-events: none;
+}
+.inf-card .meta {
+  position: absolute;
+  left: 0.85rem; right: 0.85rem; bottom: 0.85rem;
+  z-index: 3;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--paper);
+  display: flex; justify-content: space-between; gap: 0.5rem;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+}
+.inf-card .meta .brand { color: var(--brand, var(--hat-gold)); }
+.inf-card .meta .role  { opacity: 0.6; text-align: right; }
+
+/* Custom cursor inside stage */
+.inf-cursor {
+  position: absolute; width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--hat-glow);
+  pointer-events: none; z-index: 7;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: difference;
+  transition: width 0.25s var(--ease-decel), height 0.25s var(--ease-decel);
+}
+.inf-cursor.over { width: 28px; height: 28px; background: transparent; border: 1.5px solid var(--hat-glow); }
+
+/* Toolbar: current-brand pill + dropdown */
+.inf-toolbar {
+  position: absolute; top: 1.4rem; left: 1.4rem; right: 1.4rem;
+  z-index: 6;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  pointer-events: none;
+}
+.inf-current,
+.inf-dropdown-trigger { pointer-events: auto; }
+.inf-dropdown-trigger { border: none; cursor: none; font-family: inherit; }
+.inf-dropdown-trigger .chev {
+  display: inline-block;
+  transition: transform 0.3s var(--ease-decel);
+  margin-left: 0.5rem;
+}
+.inf-dropdown.open .inf-dropdown-trigger .chev { transform: rotate(180deg); }
+.inf-dropdown { position: relative; pointer-events: auto; }
+.inf-dropdown-panel {
+  position: absolute; top: calc(100% + 0.6rem); right: 0;
+  min-width: 280px; max-height: 58vh; overflow-y: auto;
+  opacity: 0; visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.35s var(--ease-decel), transform 0.35s var(--ease-decel), visibility 0.35s;
+}
+.inf-dropdown.open .inf-dropdown-panel { opacity: 1; visibility: visible; transform: translateY(0); }
+.inf-dropdown-panel .glass-content { padding: 0.5rem 0; }
+.inf-dropdown-panel .group {
+  padding: 0.55rem 1.2rem 0.35rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--hat-gold); opacity: 0.7;
+}
+.inf-dropdown-panel .item {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.5rem 1.2rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 500; font-size: 0.85rem; color: var(--paper);
+  cursor: none;
+  transition: background 0.2s var(--ease-decel), color 0.2s var(--ease-decel);
+}
+.inf-dropdown-panel .item:hover {
+  background: rgba(244, 236, 216, 0.06);
+  color: var(--hc, var(--hat-glow));
+}
+.inf-dropdown-panel .item .dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.inf-dropdown-panel .item .count {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; color: var(--paper-soft); opacity: 0.5;
+}
+
+/* ── Expand overlay — click card → inline preview strip ── */
+.inf-expand-overlay {
+  position: absolute; inset: 0;
+  z-index: 8;
+  display: flex; flex-direction: column;
+  background: rgba(4, 14, 20, 0.88);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-decel);
+}
+.inf-expand-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.inf-expand-header {
+  display: flex; align-items: center; gap: 1.2rem;
+  padding: 2rem 2.5rem 1.2rem;
+  border-bottom: 1px solid rgba(244, 236, 216, 0.1);
+  flex-shrink: 0;
+}
+.inf-expand-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700; font-size: 1.4rem;
+  letter-spacing: -0.02em; color: var(--paper);
+}
+.inf-expand-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--paper-soft); opacity: 0.7;
+  margin-top: 0.2rem;
+}
+.inf-expand-close {
+  margin-left: auto;
+  background: none; border: 1px solid rgba(244, 236, 216, 0.2);
+  color: var(--paper); border-radius: 50%;
+  width: 36px; height: 36px;
+  cursor: none; font-size: 0.9rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.3s var(--ease-decel), background 0.3s var(--ease-decel);
+}
+.inf-expand-close:hover {
+  border-color: var(--hat-gold);
+  background: rgba(232, 181, 71, 0.12);
+  color: var(--hat-gold);
+}
+
+.inf-expand-strip {
+  display: flex;
+  gap: 16px;
+  padding: 2rem 2.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  align-items: center;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.inf-expand-strip::-webkit-scrollbar { display: none; }
+.inf-expand-strip.dragging { cursor: grabbing; }
+
+.inf-expand-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 280px;
+  height: 420px;   /* 2:3 vertical cards in expand view */
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(4, 20, 26, 0.4);
+  border: 1px solid rgba(244, 236, 216, 0.08);
+  transition:
+    transform 0.4s var(--ease-decel),
+    border-color 0.4s var(--ease-decel),
+    box-shadow 0.4s var(--ease-decel),
+    opacity 0.3s var(--ease-decel);
+}
+.inf-expand-card img,
+.inf-expand-card video {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.5s var(--ease-decel);
+}
+.inf-expand-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  border-color: var(--brand, var(--hat-gold));
+  box-shadow:
+    0 0 0 1px var(--brand, var(--hat-gold)),
+    0 24px 60px -16px var(--brand, var(--hat-gold));
+}
+.inf-expand-card:hover img,
+.inf-expand-card:hover video { transform: scale(1.04); }
+.inf-expand-strip:hover .inf-expand-card:not(:hover) { opacity: 0.5; }
+.inf-expand-card .scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.7) 100%);
+  z-index: 2; pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .inf-stage { height: 80vh; perspective: none; }
+  .inf-card { width: 200px; height: 300px; }
+  .inf-expand-card { width: 220px; height: 330px; }
+}
+
+/* ============================================================
+   18. ARCHIVE / BENTO
+   ============================================================ */
+.archive {
+  padding: 14vh 6vw;
+  background: var(--bg-current);
+  position: relative;
+  overflow: hidden;
+  transition: background 1.6s var(--ease-grade);
+}
+.archive .aurora-1 { width: 700px; height: 700px; top: 30%; left: 50%; transform: translate(-50%,-50%); animation: drift2 28s ease-in-out infinite; opacity: 0.3; }
+.archive-intro { max-width: 1400px; margin: 0 auto 4rem; position: relative; z-index: 2; }
+.archive-intro h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  color: var(--paper);
+  letter-spacing: -0.01em;
+  margin-top: 1.2rem;
+  max-width: 22ch;
+}
+
+.bento {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(180px, auto);
+  gap: 1rem;
+  position: relative; z-index: 2;
+}
+@media (max-width: 900px) { .bento { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 540px) { .bento { grid-template-columns: 1fr; } }
+
+.tile {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(4, 20, 26, 0.4);
+  border: 1px solid rgba(244, 236, 216, 0.05);
+  transition: opacity 0.45s var(--ease-decel),
+              transform 0.45s var(--ease-decel),
+              border-color 0.45s var(--ease-decel),
+              box-shadow 0.45s var(--ease-decel);
+  isolation: isolate;
+}
+.tile.s2x2 { grid-column: span 2; grid-row: span 2; }
+.tile.s2x1 { grid-column: span 2; grid-row: span 1; }
+.tile.s1x2 { grid-column: span 1; grid-row: span 2; }
+.tile.s1x1 { grid-column: span 1; grid-row: span 1; }
+@media (max-width: 540px) {
+  .tile.s2x2, .tile.s2x1, .tile.s1x2, .tile.s1x1 { grid-column: span 1; grid-row: span 1; aspect-ratio: 4/3; }
+}
+.tile img, .tile video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-decel);
+}
+.tile:hover {
+  transform: translateY(-4px);
+  border-color: rgba(232, 181, 71, 0.3);
+  box-shadow: 0 18px 50px -16px rgba(232, 181, 71, 0.3);
+}
+.tile:hover img, .tile:hover video { transform: scale(1.04); }
+.bento:hover .tile:not(:hover) { opacity: 0.55; }
+.tile-meta {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1rem;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.75));
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper);
+  z-index: 2;
+  display: flex; justify-content: space-between; gap: 1rem;
+}
+.tile-meta .tile-tag { color: var(--hat-gold); opacity: 0.85; }
+
+/* ============================================================
+   19. SERVICES (asymmetric three tiers)
+   ============================================================ */
+.services {
+  padding: 18vh 6vw;
+  background: var(--bg-current);
+  position: relative;
+  overflow: hidden;
+  transition: background 1.6s var(--ease-grade);
+}
+.services .aurora-1 { width: 800px; height: 800px; top: 30%; left: 70%; transform: translate(-50%,-50%); animation: drift1 26s ease-in-out infinite; opacity: 0.3; }
+.services-intro { max-width: 1400px; margin: 0 auto 4rem; position: relative; z-index: 2; }
+.services-intro h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  color: var(--paper);
+  letter-spacing: -0.01em;
+  margin-top: 1.2rem;
+  max-width: 22ch;
+}
+.services-intro p {
+  margin-top: 1.5rem;
+  max-width: 60ch;
+  color: var(--paper-soft);
+  font-size: clamp(0.92rem, 1.1vw, 1rem);
+  line-height: 1.7;
+  opacity: 0.85;
+}
+
+.tier-grid {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.8fr;
+  gap: 1.4rem;
+  align-items: stretch;
+  position: relative; z-index: 2;
+}
+@media (max-width: 900px) { .tier-grid { grid-template-columns: 1fr; } }
+
+.tier {
+  position: relative;
+  padding: 0;
+  display: flex; flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform 0.5s var(--ease-decel);
+  min-height: 380px;
+}
+.tier .glass-content {
+  display: flex; flex-direction: column; gap: 1rem;
+  padding: 2.2rem 2rem 2.4rem;
+  flex: 1;
+}
+.tier:hover { transform: translateY(-6px); }
+
+.tier-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--hat-gold);
+  opacity: 0.75;
+}
+.tier-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  line-height: 1;
+}
+.tier-3 .tier-name { font-size: clamp(2rem, 3.6vw, 3.2rem); }
+.tier-desc {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(0.92rem, 1.1vw, 1.05rem);
+  line-height: 1.55;
+  color: var(--paper-soft);
+  opacity: 0.88;
+}
+.tier-list {
+  list-style: none;
+  display: flex; flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(232, 181, 71, 0.18);
+}
+.tier-list li {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--paper);
+  opacity: 0.78;
+  display: flex; gap: 0.6rem;
+}
+.tier-list li::before { content: '·'; color: var(--hat-gold); }
+
+/* ============================================================
+   20. STATEMENT (BibTeX glass)
+   ============================================================ */
+.statement {
+  padding: 18vh 6vw;
+  background: var(--bg-current);
+  position: relative;
+  overflow: hidden;
+  transition: background 1.6s var(--ease-grade);
+}
+.statement .aurora-1 { width: 800px; height: 800px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: drift3 30s ease-in-out infinite; opacity: 0.3; }
+
+.statement-grid {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 4vw;
+  align-items: center;
+  position: relative; z-index: 2;
+}
+@media (max-width: 900px) { .statement-grid { grid-template-columns: 1fr; } }
+
+.statement-prose h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--paper);
+  max-width: 22ch;
+  margin-top: 1.2rem;
+}
+.statement-prose p {
+  margin-top: 1.5rem;
+  max-width: 56ch;
+  color: var(--paper-soft);
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.75;
+  opacity: 0.9;
+}
+.statement-prose p + p { margin-top: 1rem; }
+
+.bibtex { padding: 0; }
+.bibtex .glass-content { padding: 1.8rem 2rem; }
+.bibtex-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.85;
+  color: var(--paper);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.bibtex .key   { color: var(--hat-gold); }
+.bibtex .punct { color: var(--paper-soft); opacity: 0.5; }
+.bibtex .val   { color: var(--paper); }
+.bibtex .val.str { color: var(--hat-glow); }
+.bibtex .val.shimmer {
+  display: inline-block;
+  min-width: 16ch;
+  color: transparent;
+  background: linear-gradient(90deg,
+    rgba(244, 236, 216, 0.08) 0%,
+    rgba(244, 236, 216, 0.18) 50%,
+    rgba(244, 236, 216, 0.08) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 3px;
+  height: 1em;
+  vertical-align: middle;
+}
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+.statement-cta {
+  margin-top: 2rem;
+  display: flex; gap: 0.8rem; flex-wrap: wrap;
+}
+
+/* ============================================================
+   21. BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: none;
+  will-change: transform;
+  transition: background 0.3s var(--ease-decel),
+              color 0.3s var(--ease-decel),
+              box-shadow 0.4s var(--ease-decel);
+}
+.btn-primary {
+  background: var(--hat-gold);
+  color: var(--bg-deepest);
+  border: none;
+  padding: 0.85rem 1.4rem;
+  box-shadow: 0 18px 40px -16px rgba(232, 181, 71, 0.55);
+}
+.btn-primary:hover {
+  background: var(--hat-glow);
+  box-shadow: 0 22px 48px -16px rgba(244, 203, 106, 0.7);
+}
+.btn-primary .btn-content {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.btn-glass:hover .pill-content { color: var(--hat-glow); }
+
+/* ============================================================
+   22. CLOSER (Luffy crossfade)
+   ============================================================ */
+.closer {
+  padding: 18vh 6vw 12vh;
+  background: var(--bg-current);
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: background 1.6s var(--ease-grade);
+}
+.closer .aurora-1 { width: 900px; height: 900px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: drift1 30s ease-in-out infinite; opacity: 0.32; }
+.closer .aurora-2 { width: 600px; height: 600px; bottom: -10%; right: 0; animation: drift2 32s ease-in-out infinite; opacity: 0.25; }
+.closer .aurora-3 { width: 500px; height: 500px; top: 0; left: 5%; animation: drift3 28s ease-in-out infinite; opacity: 0.25; }
+
+.closer-stage {
+  position: relative;
+  width: clamp(280px, 40vw, 520px);
+  aspect-ratio: 1/1;
+  margin: 0 auto 3rem;
+  z-index: 2;
+}
+.closer-frame {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  transition: opacity 1.4s var(--ease-grade);
+}
+.closer-frame.pre  { opacity: 1; }
+.closer-frame.post { opacity: 0; }
+.closer.caught .closer-frame.pre  { opacity: 0; }
+.closer.caught .closer-frame.post { opacity: 1; }
+
+.closer-quote {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3.4vw, 2.8rem);
+  color: var(--paper);
+  max-width: 28ch;
+  margin: 0 auto 2.5rem;
+  line-height: 1.3;
+  position: relative; z-index: 2;
+}
+.closer-cta {
+  display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap;
+  position: relative; z-index: 2;
+}
+.closer-foot {
+  margin-top: 6rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+  opacity: 0.55;
+  position: relative; z-index: 2;
+}
+
+/* ============================================================
+   23. MOBILE FALLBACKS
+   ============================================================ */
+@media (max-width: 768px) {
+  .hero-tagline { position: static; max-width: none; margin-top: 1.5rem; }
+  .hero-card { position: static; margin-top: 2rem; max-width: none; }
+  .hero-scroll { display: none; }
+  .bg-name { font-size: clamp(5rem, 18vw, 10rem); }
+  .flowers { display: none; }
+}

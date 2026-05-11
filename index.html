@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04141A">
+<meta name="description" content="Amidyala Sai Sumanth — 3D environment artist. Worlds, worn-in.">
+<title>Amidyala Sai Sumanth — 3D Artist & Environment Designer</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,30..100;1,9..144,400..900,30..100&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="hero">
+
+<!-- ============================================================
+     SVG FILTER DEFS — Liquid Glass refraction + grain
+     ============================================================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- The actual liquid-glass refraction filter -->
+    <filter id="liquid-refract">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="2" seed="4" result="turb">
+        <animate attributeName="baseFrequency" dur="14s" values="0.008;0.012;0.008" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="turb" scale="6"/>
+    </filter>
+    <!-- Stronger refraction for hero pill / toolbar -->
+    <filter id="liquid-refract-strong">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="7" result="turb2">
+        <animate attributeName="baseFrequency" dur="10s" values="0.012;0.018;0.012" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="turb2" scale="9"/>
+    </filter>
+    <!-- Slight frosted-paper texture for glass surfaces (Floria-mood not iOS-clear) -->
+    <filter id="frost-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <!-- JELLY DISTURB — fluid simulation effect for hero title.
+         The displacementScale is driven by JS (scroll.js) based on cursor proximity.
+         Turbulence baseFrequency animates slowly to give organic ripple. -->
+    <filter id="jelly-disturb" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence id="jellyTurb" type="fractalNoise" baseFrequency="0.014" numOctaves="2" seed="3" result="jellyNoise">
+        <animate attributeName="baseFrequency" dur="9s" values="0.014;0.022;0.014" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap id="jellyDisp" in="SourceGraphic" in2="jellyNoise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- ============================================================
+     CUSTOM CURSOR
+     ============================================================ -->
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot"  aria-hidden="true"></div>
+
+<!-- ============================================================
+     THREE.JS SCENE CANVAS — hat + chest + flowers + atmospheric light
+     fixed-position, sits behind glass UI (z-index 1)
+     ============================================================ -->
+<canvas id="sceneCanvas" aria-hidden="true"></canvas>
+
+<!-- Vertical IDEATION tab (right edge) -->
+<a class="hero-tab" href="ideation.html" data-magnetic data-cursor="link"><span class="tab-dot"></span>IDEATION · v0.3</a>
+
+<!-- ============================================================
+     01. HERO — four-layer parallax: bg-name / hat / flowers / glass
+     ============================================================ -->
+<section id="hero" class="hero" data-theme-target="hero">
+  <video class="hero-video-bg" src="assets/videos/desk-hero.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+
+  <!-- Layer 1: Atmospheric light source (top-left, white bright) -->
+  <div class="atmos-light" aria-hidden="true"></div>
+
+  <!-- Layer 2: BG TYPOGRAPHY — name huge and faded, sitting behind everything -->
+  <div class="bg-name" aria-hidden="true">
+    <span class="bg-name-row top">RICHIE</span>
+    <span class="bg-name-row bot">SUMANTH</span>
+  </div>
+
+  <!-- Layer 3: hat (rendered in #sceneCanvas, lives in z-space) -->
+
+  <!-- Layer 4: Decorative flower cutouts (between hat and glass) -->
+  <div class="flowers" aria-hidden="true">
+    <div class="flower f1" style="--depth: 0.6"></div>
+    <div class="flower f2" style="--depth: 0.4"></div>
+    <div class="flower f3" style="--depth: 0.8"></div>
+    <div class="flower f4" style="--depth: 0.5"></div>
+  </div>
+
+  <!-- Layer 5: Foreground UI — top bar -->
+  <div class="hero-meta-top">
+    <div class="hero-mark">
+      <span class="mark-glyph">su[m<sup>3</sup>]<em>.D</em><sup>©</sup></span>
+    </div>
+    <nav class="hero-nav">
+      <a href="#fudo-myo" data-cursor="link">Work</a>
+      <a href="#philosophy" data-cursor="link">Craft</a>
+      <a href="#clients" data-cursor="link">Clients</a>
+      <a href="#contact" data-cursor="link">Contact</a>
+    </nav>
+  </div>
+
+  <!-- Layer 5: Foreground UI — main title (jelly-disturb filter, fluid simulation) -->
+  <h1 class="hero-title jelly" id="heroTitle">
+    <span class="name-fr">Amidyala Sai</span>
+    <span class="name-bold">SUMANTH</span>
+  </h1>
+
+  <!-- Layer 5: Foreground UI — tagline (right side) -->
+  <p class="hero-tagline">
+    A 3D environment artist building <em>worlds, worn-in</em> — the kind that feel inhabited before anyone walks through.
+  </p>
+
+  <!-- Layer 5: Foreground UI — liquid glass card (Floria-style, frosted) -->
+  <div class="hero-card glass" id="heroCard">
+    <div class="glass-refract"></div>
+    <div class="glass-chromatic"></div>
+    <div class="glass-specular"></div>
+    <div class="glass-frost"></div>
+    <div class="glass-content">
+      <div class="card-label">Studio · Hyderabad</div>
+      <p>BA Hons. Multimedia, JNAFAU (2026). Currently building toward MA in Germany — Summer 2027 intake.</p>
+      <div class="card-divider"></div>
+      <p class="card-quote"><em>A working life of looking at light like it has somewhere to be.</em></p>
+    </div>
+  </div>
+
+  <!-- Layer 5: Foreground UI — scroll hint -->
+  <div class="hero-scroll" aria-hidden="true">
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     02. MANIFESTO — pinned horizontal scroll, 4 fragments
+     ============================================================ -->
+<section id="manifesto" class="manifesto-pin" data-theme-target="craft">
+  <div class="pin-stage">
+    <div class="aurora aurora-jade aurora-1"></div>
+    <div class="aurora aurora-berry aurora-2"></div>
+
+    <div class="manifesto-track" id="manifestoTrack">
+      <div class="manifesto-frag" data-i="0">
+        <span class="pill glass-pill">
+          <span class="glass-refract"></span>
+          <span class="glass-specular"></span>
+          <span class="pill-content">01 / Origin</span>
+        </span>
+        <h3>Built in <em>Hyderabad.</em></h3>
+        <p class="frag-sub">A practice that learned light from late afternoons and color from old paper.</p>
+      </div>
+
+      <div class="manifesto-frag" data-i="1">
+        <span class="pill glass-pill">
+          <span class="glass-refract"></span>
+          <span class="glass-specular"></span>
+          <span class="pill-content">02 / Practice</span>
+        </span>
+        <h3>Bridging <em>design</em> and <em>interactive code.</em></h3>
+        <p class="frag-sub">Maya, ZBrush, Substance — and a stubborn refusal to render anything that doesn't earn its frame.</p>
+      </div>
+
+      <div class="manifesto-frag" data-i="2">
+        <span class="pill glass-pill">
+          <span class="glass-refract"></span>
+          <span class="glass-specular"></span>
+          <span class="pill-content">03 / Voice</span>
+        </span>
+        <h3>Worlds, <em>worn-in.</em></h3>
+        <p class="frag-sub">Cracks where someone has put their hand a thousand times. Light that has somewhere to be by 4 PM.</p>
+      </div>
+
+      <div class="manifesto-frag" data-i="3">
+        <span class="pill glass-pill">
+          <span class="glass-refract"></span>
+          <span class="glass-specular"></span>
+          <span class="pill-content">04 / Now</span>
+        </span>
+        <h3>Available for <em>collaborations.</em></h3>
+        <p class="frag-sub">Building toward MA Germany, Summer 2027 — open to commission, full-time, and academic exchange.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     03. CRAFT — pinned chest reveal
+     hat descends, lid closes, RectAreaLight blooms gold,
+     dissolves into wood shards as text reveals
+     ============================================================ -->
+<section id="craft" class="craft-pin" data-stage="closed" data-theme-target="craft">
+  <div class="pin-stage">
+    <div class="aurora aurora-jade aurora-1"></div>
+    <div class="aurora aurora-sotb aurora-2"></div>
+    <div class="craft-glow-bleed" aria-hidden="true"></div>
+
+    <!-- Stage 1: opening text -->
+    <div class="craft-stage craft-stage-1">
+      <div class="reveal" style="--i:0"><span class="eyebrow">Chapter 1 / The Craft</span></div>
+      <h2 class="craft-text reveal" style="--i:1">More than just <em>a 3D artist.</em></h2>
+      <p class="craft-sub reveal" style="--i:2">Worlds that feel inhabited before anyone walks through them.</p>
+    </div>
+
+    <!-- Stage 2: glow + revelation -->
+    <div class="craft-stage craft-stage-2">
+      <h2 class="craft-glow-text">…and the world <em>remembers.</em></h2>
+      <p class="craft-glow-sub">— a working life, kept —</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     04. FUDO MYO-O
+     ============================================================ -->
+<section id="fudo-myo" class="case" data-theme-target="fudo">
+  <div class="aurora aurora-berry aurora-1"></div>
+  <div class="aurora aurora-jade aurora-2"></div>
+
+  <div class="case-meta">
+    <div class="reveal" style="--i:0"><span class="eyebrow">Project 01</span></div>
+    <h2 class="case-name reveal" style="--i:1">
+      Fudō Myō-ō
+      <span class="case-name-jp">不動明王 — temple, foxes, candle-light</span>
+    </h2>
+    <p class="case-desc reveal" style="--i:2">A small Buddhist shrine at the hour the candles take over. The foxes wait without expectation. The kind of place that knows you'll be back.</p>
+    <div class="case-stack reveal" style="--i:3">
+      <span>Maya · Arnold</span>
+      <span>ZBrush · Substance</span>
+      <span>2025 · Personal</span>
+    </div>
+  </div>
+
+  <div class="case-frames">
+    <figure class="frame f-wide ken-burns reveal" style="--i:0">
+      <img src="assets/images/fudomyo-render-1.webp" alt="Fudō Myō-ō hero render — temple with foxes at dusk">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">01 · Hero</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:1">
+      <video src="assets/videos/Fudomyo-Turntable-1.mp4" autoplay muted loop playsinline></video>
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">02 · Turntable</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:2">
+      <img src="assets/images/fudomyo-render-2.webp" alt="Fudō Myō-ō close detail render">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">03 · Detail</span>
+      </span>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================
+     05. PROCESS — pipeline arrows draw on enter
+     ============================================================ -->
+<section id="process" class="process" data-theme-target="craft">
+  <div class="aurora aurora-jade aurora-1"></div>
+  <div class="reveal" style="--i:0"><span class="eyebrow">Pipeline · From blockout to beauty</span></div>
+  <h2 class="reveal" style="--i:1">Each scene <em>thought through</em> in seven moves.</h2>
+  <div class="pipeline reveal" style="--i:2">
+    <span class="step">Reference</span>
+    <span class="arrow" style="--i:1">→</span>
+    <span class="step">Blockout</span>
+    <span class="arrow" style="--i:2">→</span>
+    <span class="step">Hard-surface</span>
+    <span class="arrow" style="--i:3">→</span>
+    <span class="step">Sculpt</span>
+    <span class="arrow" style="--i:4">→</span>
+    <span class="step">Texture</span>
+    <span class="arrow" style="--i:5">→</span>
+    <span class="step">Light</span>
+    <span class="arrow" style="--i:6">→</span>
+    <span class="step">Comp</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     06. PORTFOLIO REVEAL — three-beat sequence
+     hat wireframe → circles → letters glitch in
+     ============================================================ -->
+<section id="portfolio" class="portfolio-reveal" data-pf="idle" data-theme-target="craft">
+  <div class="aurora aurora-jade aurora-1"></div>
+
+  <!-- Wireframe circles — appear as hat fades, fade to bg as letters glitch in -->
+  <div class="pf-wire-row" aria-hidden="true">
+    <div class="pf-wire" style="--i:0">
+      <svg viewBox="0 0 100 100">
+        <circle class="ring-outer" cx="50" cy="50" r="46"/>
+        <circle class="ring-inner" cx="50" cy="50" r="32"/>
+        <line class="crosshair" x1="50" y1="0" x2="50" y2="100"/>
+        <line class="crosshair" x1="0" y1="50" x2="100" y2="50"/>
+        <circle class="vertex" cx="50" cy="4" r="2"/><circle class="vertex" cx="96" cy="50" r="2"/>
+        <circle class="vertex" cx="50" cy="96" r="2"/><circle class="vertex" cx="4"  cy="50" r="2"/>
+      </svg>
+    </div>
+    <div class="pf-wire" style="--i:1">
+      <svg viewBox="0 0 100 100">
+        <circle class="ring-outer" cx="50" cy="50" r="46"/>
+        <circle class="ring-inner" cx="50" cy="50" r="32"/>
+        <line class="crosshair" x1="50" y1="0" x2="50" y2="100"/>
+        <line class="crosshair" x1="0" y1="50" x2="100" y2="50"/>
+        <circle class="vertex" cx="50" cy="4" r="2"/><circle class="vertex" cx="96" cy="50" r="2"/>
+        <circle class="vertex" cx="50" cy="96" r="2"/><circle class="vertex" cx="4"  cy="50" r="2"/>
+      </svg>
+    </div>
+    <div class="pf-wire" style="--i:2">
+      <svg viewBox="0 0 100 100">
+        <circle class="ring-outer" cx="50" cy="50" r="46"/>
+        <circle class="ring-inner" cx="50" cy="50" r="32"/>
+        <line class="crosshair" x1="50" y1="0" x2="50" y2="100"/>
+        <line class="crosshair" x1="0" y1="50" x2="100" y2="50"/>
+        <circle class="vertex" cx="50" cy="4" r="2"/><circle class="vertex" cx="96" cy="50" r="2"/>
+        <circle class="vertex" cx="50" cy="96" r="2"/><circle class="vertex" cx="4"  cy="50" r="2"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="reveal" style="--i:0"><span class="eyebrow">Chapter 2 / The Catalog</span></div>
+  <div class="portfolio-marker" id="pfMarker">
+    <span class="letter" style="--i:0">P</span><span class="zero" style="--i:1">0</span><span class="letter" style="--i:2">R</span><span class="letter" style="--i:3">T</span><span class="letter" style="--i:4">F</span><span class="zero" style="--i:5">0</span><span class="letter" style="--i:6">L</span><span class="letter" style="--i:7">I</span><span class="zero" style="--i:8">0</span>
+  </div>
+  <p class="portfolio-sub reveal" style="--i:9">Three projects bear the weight; the rest carry the breadth.</p>
+</section>
+
+<!-- ============================================================
+     07. ROMANCE DAWN — Japanese pagoda, kanji glitch entry
+     ============================================================ -->
+<section id="romance-dawn" class="case" data-theme-target="pagoda">
+  <div class="aurora aurora-sotb aurora-1"></div>
+  <div class="aurora aurora-jade aurora-2"></div>
+
+  <div class="case-meta">
+    <div class="reveal" style="--i:0"><span class="eyebrow">Project 02</span></div>
+    <h2 class="case-name reveal" style="--i:1" id="rdTitle">
+      Rōman no Yoake
+      <span class="case-name-jp" id="rdJp">浪漫の夜明け — pagoda, dawn, distance</span>
+    </h2>
+    <p class="case-desc reveal" style="--i:2">A pagoda at the hour before the world is awake. The sea hasn't started speaking yet. Held in the palette of held breath.</p>
+    <div class="case-stack reveal" style="--i:3">
+      <span>Maya · Arnold</span>
+      <span>Substance · After Effects</span>
+      <span>2025 · Personal</span>
+    </div>
+  </div>
+
+  <div class="case-frames">
+    <figure class="frame f-wide reveal" style="--i:0">
+      <img src="assets/images/japa-render-1.webp" alt="Romance Dawn — pagoda silhouette at dawn">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">01 · Hero</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:1">
+      <img src="assets/images/japa-render-2.webp" alt="Pagoda close, flowering branch">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">02 · Pagoda</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:2">
+      <video src="assets/videos/Japa-Turntable-1.mp4" autoplay muted loop playsinline></video>
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">03 · Turntable</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:3">
+      <video src="assets/videos/Japa-Panningshot-2.mp4" autoplay muted loop playsinline></video>
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">04 · Pan</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:4">
+      <img src="assets/images/japa-render-4.webp" alt="Pagoda alt angle">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">05 · Alt</span>
+      </span>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================
+     08. KOI POND
+     ============================================================ -->
+<section id="koi-pond" class="case" data-theme-target="koi">
+  <div class="aurora aurora-lime aurora-1"></div>
+  <div class="aurora aurora-sea aurora-2"></div>
+
+  <div class="case-meta">
+    <div class="reveal" style="--i:0"><span class="eyebrow">Project 03</span></div>
+    <h2 class="case-name reveal" style="--i:1">
+      Koi Pond
+      <span class="case-name-jp">錦鯉の池 — bioluminescence, autumn, water</span>
+    </h2>
+    <p class="case-desc reveal" style="--i:2">A pond that knows the colors of every season it has held. The koi keep their own time. Light comes from inside the water, not above it.</p>
+    <div class="case-stack reveal" style="--i:3">
+      <span>Maya · Arnold</span>
+      <span>Substance · Photoshop</span>
+      <span>2024 · Personal</span>
+    </div>
+  </div>
+
+  <div class="case-frames">
+    <figure class="frame f-wide ken-burns reveal" style="--i:0">
+      <img src="assets/images/koipond-render-1.webp" alt="Koi Pond — bioluminescent night scene">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">01 · Night</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:1">
+      <img src="assets/images/koipond-render-2.webp" alt="Koi Pond caustic light">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">02 · Caustic</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:2">
+      <img src="assets/images/koipond-render-3.webp" alt="Koi Pond autumn render">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">03 · Autumn</span>
+      </span>
+    </figure>
+    <figure class="frame f-half reveal" style="--i:3">
+      <img src="assets/images/koipond-render-4.webp" alt="Koi Pond detail">
+      <span class="frame-label glass-pill-mini">
+        <span class="glass-refract"></span>
+        <span class="pill-content">04 · Detail</span>
+      </span>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================
+     09. PHILOSOPHY — giant CRAFT word + Sensei Mugen proximity
+     ============================================================ -->
+<section id="philosophy" class="philosophy" data-theme-target="philosophy">
+  <div class="aurora aurora-jade aurora-1"></div>
+
+  <div class="giant-word-wrap" id="giantWordWrap">
+    <div class="reveal" style="--i:0"><span class="eyebrow">Chapter 3 / The Philosophy</span></div>
+    <h2 class="giant-word" id="giantWord">CRAFT.</h2>
+    <p class="giant-sub reveal" style="--i:1">
+      <em>The work is not in the rendering.</em> The work is in deciding what deserves to be rendered, and at what hour of the day. Worlds are made of choices. Light, longest of all, is a choice.
+    </p>
+  </div>
+
+  <div class="sensei" id="sensei">
+    <img src="assets/images/sensei-mugen.webp" alt="" loading="lazy" onerror="this.parentElement.style.display='none'">
+    <span class="sensei-caption">— after Mugen</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     10. CLIENTS — INFINITY GRID, drift + drag + brand-glow
+     ============================================================ -->
+<section id="clients" class="clients" data-theme-target="craft">
+  <div class="clients-intro">
+    <div class="reveal" style="--i:0"><span class="eyebrow">Chapter 4 / Client Work</span></div>
+    <h2 class="reveal" style="--i:1">Across <em>agencies, studios,</em> and freelance.</h2>
+    <p class="reveal" style="--i:2">
+      Through The Classic Partnership Inc. (Toronto, March–July 2025): visual work for Midea Canada and its sub-brands — Eureka, Pelonis, RAC, Z_Comfee — plus KD Displays, Home Depot Canada, GC Burger across five Canadian locations, Investohome Puerto Rico, and Amaya Restaurant. Studio collaboration with VS Design Studio. Independent freelance via Fiverr/Upwork: AZ Coffee through Coalition Technologies, LLT Overseas, nxtwave, Tamada Media (incl. Lakshmi Bakers, Inertia Productions).
+    </p>
+  </div>
+
+  <div class="inf-stage" id="infStage">
+    <div class="inf-toolbar">
+      <div class="inf-current glass-pill">
+        <span class="glass-refract"></span>
+        <span class="glass-specular"></span>
+        <span class="pill-content"><span id="infCurrentName">Drag to explore</span></span>
+      </div>
+      <div class="inf-dropdown" id="infDropdown">
+        <button class="inf-dropdown-trigger glass-pill" data-cursor="link" id="infDropdownTrigger">
+          <span class="glass-refract"></span>
+          <span class="glass-specular"></span>
+          <span class="pill-content">Clients <span class="chev">▾</span></span>
+        </button>
+        <div class="inf-dropdown-panel glass" id="infDropdownPanel">
+          <div class="glass-refract"></div>
+          <div class="glass-specular"></div>
+          <div class="glass-frost"></div>
+          <div class="glass-content" id="infDropdownContent"></div>
+        </div>
+      </div>
+    </div>
+    <div class="inf-world" id="infWorld"></div>
+    <div class="inf-cursor" id="infCursor" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     11. ARCHIVE — bento grid, hover-spotlight
+     ============================================================ -->
+<section id="archive" class="archive" data-theme-target="craft">
+  <div class="aurora aurora-berry aurora-1"></div>
+
+  <div class="archive-intro">
+    <div class="reveal" style="--i:0"><span class="eyebrow">Chapter 5 / The Archive</span></div>
+    <h2 class="reveal" style="--i:1"><em>Smaller pieces,</em> kept for the breadth.</h2>
+  </div>
+
+  <div class="bento">
+    <a class="tile s2x2 reveal" style="--i:0" data-cursor="link">
+      <img src="assets/images/op-perfume-1.webp" alt="OP Perfume 3D render">
+      <div class="tile-meta"><span class="tile-name">OP Perfume</span><span class="tile-tag">Hero · 2025</span></div>
+    </a>
+    <a class="tile s2x2 reveal" style="--i:1" data-cursor="link">
+      <img src="assets/images/conceptdesign-1.webp" alt="Concept design board">
+      <div class="tile-meta"><span class="tile-name">Concept Design</span><span class="tile-tag">Mood · 2024</span></div>
+    </a>
+    <a class="tile s2x1 reveal" style="--i:2" data-cursor="link">
+      <img src="assets/images/car-render-1.webp" alt="Automotive render">
+      <div class="tile-meta"><span class="tile-name">Automotive</span><span class="tile-tag">CAD · 2024</span></div>
+    </a>
+    <a class="tile s2x1 reveal" style="--i:3" data-cursor="link">
+      <img src="assets/images/conceptdesign-2.webp" alt="Concept design 2">
+      <div class="tile-meta"><span class="tile-name">Concept</span><span class="tile-tag">Painting</span></div>
+    </a>
+    <a class="tile s1x1 reveal" style="--i:4" data-cursor="link">
+      <img src="assets/images/cylinder-1.webp" alt="Cylinder hard-surface">
+      <div class="tile-meta"><span class="tile-name">Hard-surface</span><span class="tile-tag">Study</span></div>
+    </a>
+    <a class="tile s1x1 reveal" style="--i:5" data-cursor="link">
+      <img src="assets/images/conceptdesign-3.webp" alt="Concept painting 3">
+      <div class="tile-meta"><span class="tile-name">Concept</span><span class="tile-tag">Painting</span></div>
+    </a>
+    <a class="tile s1x1 reveal" style="--i:6" data-cursor="link">
+      <img src="assets/images/car-render-2.webp" alt="Automotive 2">
+      <div class="tile-meta"><span class="tile-name">Auto</span><span class="tile-tag">Light study</span></div>
+    </a>
+    <a class="tile s1x1 reveal" style="--i:7" data-cursor="link">
+      <img src="assets/images/cylinder-2.webp" alt="Cylinder 2">
+      <div class="tile-meta"><span class="tile-name">Cylinder</span><span class="tile-tag">Hard-surface</span></div>
+    </a>
+  </div>
+</section>
+
+<!-- ============================================================
+     12. SERVICES — asymmetric three tiers (1fr / 1.4fr / 1.8fr)
+     ============================================================ -->
+<section id="services" class="services" data-theme-target="craft">
+  <div class="aurora aurora-sotb aurora-1"></div>
+
+  <div class="services-intro">
+    <div class="reveal" style="--i:0"><span class="eyebrow">Chapter 6 / Engagement</span></div>
+    <h2 class="reveal" style="--i:1">Three ways to <em>commission</em> a world.</h2>
+    <p class="reveal" style="--i:2">Pick the size of the work, not the hours. Each tier is end-to-end — concept through delivery — with the difference living in scope and depth, not pace.</p>
+  </div>
+
+  <div class="tier-grid">
+    <article class="tier tier-1 glass reveal" style="--i:0" data-cursor="link">
+      <div class="glass-refract"></div>
+      <div class="glass-chromatic"></div>
+      <div class="glass-specular"></div>
+      <div class="glass-frost"></div>
+      <div class="glass-content">
+        <div class="tier-num">Tier 01</div>
+        <h3 class="tier-name">STORYTELLER</h3>
+        <p class="tier-desc">A single environment, mood-driven. One moment, lit and held. For album art, key frames, cover stills.</p>
+        <ul class="tier-list">
+          <li>1 hero render</li>
+          <li>2 alt angles</li>
+          <li>~10–14 day turnaround</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="tier tier-2 glass reveal" style="--i:1" data-cursor="link">
+      <div class="glass-refract"></div>
+      <div class="glass-chromatic"></div>
+      <div class="glass-specular"></div>
+      <div class="glass-frost"></div>
+      <div class="glass-content">
+        <div class="tier-num">Tier 02</div>
+        <h3 class="tier-name">WORLDBUILDER</h3>
+        <p class="tier-desc">A complete scene: props, lighting, multi-angle renders, the full atmosphere. For editorials, brand campaigns, visual development.</p>
+        <ul class="tier-list">
+          <li>4–6 hero renders</li>
+          <li>Turntable / parallax option</li>
+          <li>3–5 week turnaround</li>
+          <li>Light revisions included</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="tier tier-3 glass reveal" style="--i:2" data-cursor="link">
+      <div class="glass-refract"></div>
+      <div class="glass-chromatic"></div>
+      <div class="glass-specular"></div>
+      <div class="glass-frost"></div>
+      <div class="glass-content">
+        <div class="tier-num">Tier 03 · flagship</div>
+        <h3 class="tier-name">DIRECTOR</h3>
+        <p class="tier-desc">Concept-to-pipeline-to-final. Animation passes, look-dev, the full hand-off package. For studios, agencies, films, in-house product launches.</p>
+        <ul class="tier-list">
+          <li>Full visual development</li>
+          <li>Animated turntables · pre-viz</li>
+          <li>Render farm-ready hand-off</li>
+          <li>6–10 week engagement</li>
+          <li>On-call for two months post-delivery</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============================================================
+     13. STATEMENT — BibTeX glass + skeleton-shimmer reveal
+     ============================================================ -->
+<section id="statement" class="statement" data-theme-target="craft">
+  <div class="aurora aurora-jade aurora-1"></div>
+
+  <div class="statement-grid">
+    <div class="statement-prose">
+      <div class="reveal" style="--i:0"><span class="eyebrow">Chapter 7 / Artist Statement</span></div>
+      <h2 class="reveal" style="--i:1">I make spaces where the light <em>behaves</em> like it has somewhere to be.</h2>
+      <p class="reveal" style="--i:2">I'm a 3D environment artist trained in the Indian and international agency pipeline — Maya, ZBrush, Substance, Arnold, Unreal — with the soul of someone who grew up watching anime frames longer than their parents would've liked. The two halves don't argue with each other. They argue with the work, and the work answers.</p>
+      <p class="reveal" style="--i:3">I think of an environment as a kept thing. A working life. Cracks where someone has put their hand a thousand times. Light that has somewhere to be by 4 PM. Foxes that have stopped expecting visitors but still keep watch.</p>
+      <p class="reveal" style="--i:4">Available for full-time, project work, and German MA collaborations. Currently building toward Summer 2027 intake.</p>
+
+      <div class="statement-cta reveal" style="--i:5">
+        <a href="assets/docs/cv.pdf" class="btn btn-primary" data-magnetic data-cursor="link" download>
+          <span class="btn-content">Download CV</span>
+        </a>
+        <a href="https://behance.net/sumanthrichie" class="btn btn-glass glass-pill" data-magnetic data-cursor="link" target="_blank" rel="noopener">
+          <span class="glass-refract"></span>
+          <span class="glass-specular"></span>
+          <span class="pill-content">Behance</span>
+        </a>
+        <a href="mailto:hello@sumanth.dev" class="btn btn-glass glass-pill" data-magnetic data-cursor="link">
+          <span class="glass-refract"></span>
+          <span class="glass-specular"></span>
+          <span class="pill-content">Mail</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="bibtex glass reveal" style="--i:1" id="bibtex">
+      <div class="glass-refract"></div>
+      <div class="glass-specular"></div>
+      <div class="glass-frost"></div>
+      <div class="glass-content">
+<pre class="bibtex-code"><span class="punct">@artist{</span><span class="key">amidyala_2026</span><span class="punct">,</span>
+  <span class="key">name</span> <span class="punct">=</span> <span class="val str" data-bib="&quot;Amidyala Sai Sumanth&quot;"></span><span class="punct">,</span>
+  <span class="key">role</span> <span class="punct">=</span> <span class="val str" data-bib="&quot;3D Environment Artist&quot;"></span><span class="punct">,</span>
+  <span class="key">based</span> <span class="punct">=</span> <span class="val str" data-bib="&quot;Hyderabad, IN&quot;"></span><span class="punct">,</span>
+  <span class="key">studio</span> <span class="punct">=</span> <span class="val str" data-bib="&quot;solo / commission&quot;"></span><span class="punct">,</span>
+  <span class="key">stack</span> <span class="punct">=</span> <span class="val str" data-bib="&quot;Maya · ZBrush · Substance · Arnold · Unreal&quot;"></span><span class="punct">,</span>
+  <span class="key">soul</span> <span class="punct">=</span> <span class="val str" data-bib="&quot;anime frames, kept&quot;"></span><span class="punct">,</span>
+  <span class="key">target</span> <span class="punct">=</span> <span class="val str" data-bib="&quot;MA Germany — Summer 2027&quot;"></span><span class="punct">,</span>
+  <span class="key">availability</span> <span class="punct">=</span> <span class="val str" data-bib="&quot;open&quot;"></span>
+<span class="punct">}</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     14. CLOSER — Luffy crossfade + CTA cluster
+     ============================================================ -->
+<section id="contact" class="closer" data-theme-target="closer">
+  <div class="aurora aurora-jade aurora-1"></div>
+  <div class="aurora aurora-berry aurora-2"></div>
+  <div class="aurora aurora-sotb aurora-3"></div>
+
+  <div class="closer-stage" id="closerStage">
+    <img class="closer-frame pre"  src="assets/images/manwiththestrawhat-flying.png"  alt="Luffy reaching for the hat" onerror="this.style.display='none'">
+    <img class="closer-frame post" src="assets/images/manwiththestrawhat-onhead.png"  alt="Luffy with the hat caught"  onerror="this.style.display='none'">
+  </div>
+
+  <p class="closer-quote reveal" style="--i:0">The hat <em>finds</em> its head. The story <em>begins.</em></p>
+
+  <div class="closer-cta reveal" style="--i:1">
+    <a href="mailto:hello@sumanth.dev" class="btn btn-primary" data-magnetic data-cursor="link">
+      <span class="btn-content">Set sail · hello@</span>
+    </a>
+    <a href="https://behance.net/sumanthrichie" class="btn btn-glass glass-pill" data-magnetic data-cursor="link" target="_blank" rel="noopener">
+      <span class="glass-refract"></span>
+      <span class="glass-specular"></span>
+      <span class="pill-content">Behance</span>
+    </a>
+    <a href="https://instagram.com/sumofDanth" class="btn btn-glass glass-pill" data-magnetic data-cursor="link" target="_blank" rel="noopener">
+      <span class="glass-refract"></span>
+      <span class="glass-specular"></span>
+      <span class="pill-content">Instagram</span>
+    </a>
+  </div>
+
+  <div class="closer-foot">© 2026 · Built in Hyderabad · One Piece soul</div>
+</section>
+
+<!-- ============================================================
+     SCRIPTS — pinned, working, vendorable if CDN fails
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/RGBELoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+
+<script src="scroll.js" defer></script>
+<script src="scene.js"  defer></script>
+
+</body>
+</html>

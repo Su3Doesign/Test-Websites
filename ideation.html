@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sumanth — Ideation v0.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Fraunces:opsz,wght,SOFT@9..144,400;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0E0A07;
+  --bg-warm: #1A130D;
+  --bg-amber: #2B1A0F;
+  --bg-twilight: #1B1530;
+  --cream: #F4ECD8;
+  --cream-soft: #E8DFC6;
+  --paper: #F8F1DE;
+  --gold: #D4A24C;
+  --gold-bright: #F2BC57;
+  --luffy-red: #C8362C;
+  --sea: #2E7A8F;
+  --sea-bright: #4FB3C8;
+  --violet: #5B4B8A;
+  --steel: #6B7280;
+  --steel-cool: #8A95A0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-warm);
+  color: var(--cream);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-x: hidden;
+  cursor: none;
+  min-height: 100vh;
+}
+
+/* ========================================
+   CUSTOM CURSOR
+   ======================================== */
+.cursor-dot, .cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  mix-blend-mode: difference;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--cream);
+  transition: width 0.2s, height 0.2s;
+}
+.cursor-ring {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(244, 236, 216, 0.6);
+  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s;
+}
+.cursor-ring.expanded {
+  width: 70px;
+  height: 70px;
+  border-color: var(--gold);
+}
+
+/* ========================================
+   GLOBAL ATMOSPHERE
+   ======================================== */
+.bg-grain {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+main { position: relative; z-index: 2; }
+
+/* ========================================
+   SECTION SCAFFOLD
+   ======================================== */
+section {
+  padding: 8rem 6vw;
+  position: relative;
+  border-bottom: 1px solid rgba(244, 236, 216, 0.06);
+}
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.section-label::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: var(--gold);
+}
+.section-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  color: var(--cream);
+}
+.section-desc {
+  max-width: 56ch;
+  color: var(--cream-soft);
+  opacity: 0.75;
+  font-size: 1rem;
+  margin-bottom: 4rem;
+  line-height: 1.6;
+}
+.section-desc.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+/* ========================================
+   HERO
+   ======================================== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6vw;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 30% 50%, rgba(212, 162, 76, 0.08), transparent 60%),
+              radial-gradient(ellipse at 70% 30%, rgba(91, 75, 138, 0.05), transparent 60%);
+}
+
+.hero-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 3rem;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+.hero-meta .dot {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.hero-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(4rem, 14vw, 13rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--cream);
+  margin-bottom: 2rem;
+  position: relative;
+}
+/* When hero text is "hot" (cursor near), it gets a subtle warm glow */
+.hero-title.hot {
+  text-shadow:
+    0 0 30px rgba(244, 236, 216, 0.15),
+    0 0 60px rgba(212, 162, 76, 0.1);
+}
+
+/* ========================================
+   HEAT HAZE LENS — follows cursor over glowing text
+   The lens itself is invisible — it's a backdrop-filter
+   that disturbs whatever is rendered behind it. Soft-edged
+   so the disturbance fades smoothly. The text never moves.
+   ======================================== */
+.heat-lens {
+  position: fixed;
+  top: 0; left: 0;
+  width: 240px;
+  height: 240px;
+  pointer-events: none;
+  z-index: 50;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  /* the actual disturbance — a soft local blur + slight saturation */
+  backdrop-filter: blur(2.5px) saturate(1.15);
+  -webkit-backdrop-filter: blur(2.5px) saturate(1.15);
+  /* soft circular mask so edges fade smoothly */
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 18%, rgba(0,0,0,0.5) 45%, transparent 75%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 18%, rgba(0,0,0,0.5) 45%, transparent 75%);
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+  mix-blend-mode: normal;
+}
+.heat-lens.active {
+  opacity: 1;
+}
+/* Inside the lens: a barely-visible warm tint hints at "heat" */
+.heat-lens::after {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(242, 188, 87, 0.06) 0%,
+    rgba(244, 236, 216, 0.03) 40%,
+    transparent 70%);
+  filter: blur(8px);
+}
+.hero-title .accent {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: 'SOFT' 100;
+  color: var(--gold);
+}
+.hero-sub {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  color: var(--cream-soft);
+  max-width: 50ch;
+  line-height: 1.4;
+  font-style: italic;
+}
+
+.hero-bottom {
+  position: absolute;
+  bottom: 6vw;
+  left: 6vw;
+  right: 6vw;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+
+/* ========================================
+   COLOR PALETTE
+   ======================================== */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+.swatch {
+  border-radius: 14px;
+  padding: 2rem 1.5rem 1.25rem;
+  position: relative;
+  border: 1px solid rgba(244, 236, 216, 0.08);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.swatch:hover {
+  transform: translateY(-3px);
+  border-color: rgba(244, 236, 216, 0.2);
+}
+.swatch-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.swatch-hex {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.swatch-role {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 500;
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+/* swatch backgrounds */
+.s-deep { background: var(--bg-deep); color: var(--cream); }
+.s-warm { background: var(--bg-warm); color: var(--cream); }
+.s-amber { background: var(--bg-amber); color: var(--cream); }
+.s-twilight { background: var(--bg-twilight); color: var(--cream); }
+.s-cream { background: var(--cream); color: var(--bg-deep); }
+.s-cream-soft { background: var(--cream-soft); color: var(--bg-deep); }
+.s-paper { background: var(--paper); color: var(--bg-deep); }
+.s-gold { background: var(--gold); color: var(--bg-deep); }
+.s-gold-bright { background: var(--gold-bright); color: var(--bg-deep); }
+.s-luffy { background: var(--luffy-red); color: var(--cream); }
+.s-sea { background: var(--sea); color: var(--cream); }
+.s-sea-bright { background: var(--sea-bright); color: var(--bg-deep); }
+.s-violet { background: var(--violet); color: var(--cream); }
+.s-steel { background: var(--steel); color: var(--cream); }
+.s-steel-cool { background: var(--steel-cool); color: var(--cream); }
+
+/* ========================================
+   TYPOGRAPHY SPECIMENS
+   ======================================== */
+.type-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+.specimen {
+  border-top: 1px solid rgba(244, 236, 216, 0.08);
+  padding-top: 2rem;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+.specimen-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  letter-spacing: 0.05em;
+}
+.specimen-meta .label {
+  color: var(--gold);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  display: block;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.specimen-meta .role {
+  margin-top: 1rem;
+  display: block;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* Display: Plus Jakarta */
+.demo-jakarta-display {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 8vw, 7rem);
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  color: var(--cream);
+}
+.demo-jakarta-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 400;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  max-width: 50ch;
+  opacity: 0.85;
+}
+.demo-jakarta-medium {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  margin-top: 1rem;
+  letter-spacing: 0.02em;
+}
+
+/* Display: Fraunces */
+.demo-fraunces {
+  font-family: 'Fraunces', serif;
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 900;
+  font-size: clamp(3rem, 8vw, 7rem);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  color: var(--gold);
+  font-style: italic;
+}
+.demo-fraunces-soft {
+  font-family: 'Fraunces', serif;
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--cream-soft);
+  margin-top: 1rem;
+  max-width: 50ch;
+  line-height: 1.5;
+}
+
+/* Display: JetBrains Mono */
+.demo-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--cream-soft);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 1.25rem 1.5rem;
+  border-radius: 8px;
+  border-left: 2px solid var(--gold);
+  white-space: pre-wrap;
+}
+.demo-mono .key { color: var(--gold-bright); }
+.demo-mono .str { color: var(--sea-bright); }
+.demo-mono .com { color: var(--steel); font-style: italic; }
+
+/* Display: Noto Serif JP */
+.demo-jp {
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 700;
+  font-size: clamp(3rem, 8vw, 6rem);
+  letter-spacing: 0.05em;
+  color: var(--cream);
+  line-height: 1.1;
+}
+.demo-jp-sub {
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 400;
+  font-size: 1rem;
+  margin-top: 0.5rem;
+  opacity: 0.6;
+  letter-spacing: 0.1em;
+}
+
+/* ========================================
+   GLASSMORPHISM
+   ======================================== */
+.glass-stage {
+  position: relative;
+  min-height: 600px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #1a130d;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  padding: 4rem;
+  align-items: stretch;
+}
+/* Animated aurora orbs behind the glass — gives the blur something REAL to act on */
+.glass-stage::before, .glass-stage::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 0;
+}
+.glass-stage::before {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--gold) 0%, transparent 60%);
+  top: -100px; left: -100px;
+  opacity: 0.55;
+  animation: aurora1 14s ease-in-out infinite;
+}
+.glass-stage::after {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--luffy-red) 0%, transparent 60%);
+  bottom: -150px; right: -100px;
+  opacity: 0.4;
+  animation: aurora2 18s ease-in-out infinite;
+}
+.glass-stage .glass-orb-3 {
+  position: absolute;
+  width: 380px; height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--violet) 0%, transparent 60%);
+  filter: blur(40px);
+  top: 40%; left: 40%;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+  animation: aurora3 22s ease-in-out infinite;
+}
+@keyframes aurora1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(120px, 80px) scale(1.15); }
+}
+@keyframes aurora2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-100px, -120px) scale(1.1); }
+}
+@keyframes aurora3 {
+  0%, 100% { transform: translate(0, 0) scale(0.9); }
+  50% { transform: translate(60px, -60px) scale(1.15); }
+}
+/* Subtle noise overlay over orbs to give them texture */
+.glass-stage .glass-noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='nn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23nn)' opacity='0.35'/%3E%3C/svg%3E");
+  opacity: 0.25;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 0;
+}
+.glass-card {
+  position: relative;
+  z-index: 1;
+  padding: 2rem 1.75rem;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 280px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.glass-card:hover { transform: translateY(-6px); }
+
+.glass-v1 {
+  background: rgba(244, 236, 216, 0.06);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(244, 236, 216, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 236, 216, 0.18),
+    0 30px 60px -20px rgba(0, 0, 0, 0.5);
+}
+.glass-v2 {
+  background: rgba(244, 236, 216, 0.03);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(244, 236, 216, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 236, 216, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 20px 50px -10px rgba(0, 0, 0, 0.6);
+}
+.glass-v3 {
+  background:
+    linear-gradient(135deg, rgba(244, 236, 216, 0.1), rgba(244, 236, 216, 0.02));
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  border: 1px solid rgba(244, 236, 216, 0.15);
+  box-shadow:
+    inset 0 2px 4px rgba(244, 236, 216, 0.1),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+    0 25px 50px -15px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(212, 162, 76, 0.05);
+}
+
+.glass-card-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+.glass-card-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: var(--cream);
+}
+.glass-card-desc {
+  font-size: 0.9rem;
+  color: var(--cream-soft);
+  opacity: 0.75;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+.glass-card-foot {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  opacity: 0.5;
+  letter-spacing: 0.1em;
+  border-top: 1px solid rgba(244, 236, 216, 0.1);
+  padding-top: 1rem;
+}
+
+/* ========================================
+   GLOW TEXT MOMENT
+   ======================================== */
+.glow-stage {
+  position: relative;
+  background: var(--bg-deep);
+  padding: 8rem 6vw;
+  margin: 4rem 0;
+  border-radius: 24px;
+  overflow: hidden;
+  text-align: center;
+  transition: background 0.8s ease;
+}
+.glow-stage.active {
+  background: #2A2008;
+}
+.glow-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(244, 236, 216, 0), transparent 60%);
+  transition: background 1s;
+  pointer-events: none;
+}
+.glow-stage.active::before {
+  background: radial-gradient(circle at center, rgba(244, 236, 216, 0.18), transparent 60%);
+}
+
+.glow-text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 11vw, 9rem);
+  letter-spacing: -0.04em;
+  color: var(--cream);
+  line-height: 0.9;
+  transition: text-shadow 0.8s ease, color 0.8s ease;
+}
+.glow-stage.active .glow-text {
+  text-shadow:
+    0 0 10px rgba(244, 236, 216, 0.6),
+    0 0 30px rgba(244, 236, 216, 0.5),
+    0 0 60px rgba(244, 236, 216, 0.4),
+    0 0 120px rgba(212, 162, 76, 0.5),
+    0 0 200px rgba(212, 162, 76, 0.3);
+}
+.glow-toggle {
+  margin-top: 3rem;
+  padding: 0.75rem 1.75rem;
+  background: transparent;
+  border: 1px solid rgba(244, 236, 216, 0.25);
+  color: var(--cream);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 100px;
+  cursor: none;
+  transition: all 0.3s ease;
+}
+.glow-toggle:hover {
+  background: var(--gold);
+  color: var(--bg-deep);
+  border-color: var(--gold);
+}
+
+/* ========================================
+   CURSOR SPOTLIGHT (giant word)
+   ======================================== */
+.spotlight-stage {
+  position: relative;
+  height: 60vh;
+  background: var(--bg-deep);
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --mx: 50%;
+  --my: 50%;
+}
+.spotlight-text {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-style: italic;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(4rem, 16vw, 14rem);
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  background: radial-gradient(circle 320px at var(--mx) var(--my),
+    var(--cream) 0%,
+    var(--gold) 35%,
+    var(--steel) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+}
+
+/* ========================================
+   MAGNETIC BUTTONS
+   ======================================== */
+.magnet-row {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 4rem 0;
+}
+.magnet {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem 2rem;
+  border-radius: 100px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  cursor: none;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s, border-color 0.3s;
+  text-decoration: none;
+  color: var(--cream);
+  background: rgba(244, 236, 216, 0.06);
+  border: 1px solid rgba(244, 236, 216, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.magnet.primary {
+  background: var(--gold);
+  color: var(--bg-deep);
+  border-color: var(--gold);
+}
+.magnet.primary:hover { background: var(--gold-bright); }
+.magnet.danger {
+  background: var(--luffy-red);
+  color: var(--cream);
+  border-color: var(--luffy-red);
+}
+.magnet:hover {
+  background: rgba(244, 236, 216, 0.12);
+  border-color: rgba(244, 236, 216, 0.25);
+}
+.magnet .arrow {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+.magnet:hover .arrow { transform: translateX(4px); }
+
+/* ========================================
+   BRAND HOVER GRID (per-row glow demo)
+   ======================================== */
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.brand-card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: rgba(244, 236, 216, 0.04);
+  border: 1px solid rgba(244, 236, 216, 0.1);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: none;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.brand-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 50%, var(--brand-color), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.brand-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--brand-color);
+  box-shadow: 0 20px 60px -10px var(--brand-color);
+}
+.brand-card:hover::before { opacity: 0.18; }
+.brand-mark {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+  color: var(--brand-color);
+  transition: color 0.3s;
+}
+.brand-meta {
+  position: relative;
+  z-index: 1;
+}
+.brand-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.5;
+  margin-bottom: 0.25rem;
+}
+.brand-count {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* ========================================
+   GLASSMORPH DROPDOWN (for infinity grid)
+   ======================================== */
+.dropdown-stage {
+  position: relative;
+  min-height: 360px;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(212, 162, 76, 0.1), transparent 50%),
+    radial-gradient(circle at 70% 60%, rgba(91, 75, 138, 0.1), transparent 50%),
+    var(--bg-amber);
+  border-radius: 24px;
+  padding: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dropdown {
+  position: relative;
+  width: min(540px, 100%);
+}
+.dropdown-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: rgba(244, 236, 216, 0.08);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(244, 236, 216, 0.15);
+  border-radius: 100px;
+  color: var(--cream);
+  cursor: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background 0.3s;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 236, 216, 0.18),
+    0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+.dropdown-trigger:hover {
+  background: rgba(244, 236, 216, 0.12);
+}
+.dropdown-trigger .chev {
+  transition: transform 0.3s;
+}
+.dropdown.open .dropdown-trigger .chev {
+  transform: rotate(180deg);
+}
+
+.dropdown-panel {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: 0; right: 0;
+  background: rgba(26, 19, 13, 0.65);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(244, 236, 216, 0.12);
+  border-radius: 18px;
+  padding: 1rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+  transition: opacity 0.3s, transform 0.3s;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 236, 216, 0.12),
+    0 25px 80px -10px rgba(0, 0, 0, 0.7);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.dropdown.open .dropdown-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.dropdown-group {
+  padding: 0.75rem 1rem 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+}
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  cursor: none;
+  font-size: 0.9rem;
+  color: var(--cream);
+  transition: background 0.2s, color 0.2s;
+}
+.dropdown-item:hover {
+  background: rgba(244, 236, 216, 0.06);
+  color: var(--gold);
+}
+.dropdown-item .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  opacity: 0.5;
+}
+
+/* ========================================
+   INFINITY GRID (half-of-8 style)
+   ======================================== */
+.inf-section {
+  padding: 8rem 0 4rem;
+  position: relative;
+  border-bottom: 1px solid rgba(244, 236, 216, 0.06);
+}
+.inf-section > .section-label,
+.inf-section > .section-title,
+.inf-section > .section-desc {
+  padding-left: 6vw;
+  padding-right: 6vw;
+}
+
+.inf-stage {
+  position: relative;
+  width: 100%;
+  height: 80vh;
+  min-height: 620px;
+  background: var(--bg-deep);
+  overflow: hidden;
+  perspective: 1600px;
+  perspective-origin: 50% 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: none;
+}
+.inf-stage::after {
+  /* edge vignette */
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.55) 100%);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.inf-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.inf-card {
+  position: absolute;
+  width: 240px;
+  height: 280px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: filter 0.4s ease, box-shadow 0.4s ease;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+  will-change: transform;
+}
+.inf-card::before {
+  /* subtle noise overlay so cards feel printed, not flat CSS */
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.inf-card:hover {
+  filter: brightness(1.18) contrast(1.05);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(244, 236, 216, 0.5),
+    0 0 60px var(--brand-color, var(--gold)),
+    0 0 120px var(--brand-color, var(--gold));
+  z-index: 10;
+}
+
+.inf-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+}
+.inf-card-num {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100;
+  font-size: 3rem;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--cream);
+}
+.inf-card-num small {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  font-weight: 400;
+  text-transform: uppercase;
+  opacity: 0.55;
+  margin-bottom: 0.15rem;
+}
+.inf-card-mark {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  opacity: 0.6;
+  text-transform: uppercase;
+}
+.inf-card-bottom {
+  position: relative;
+  z-index: 1;
+}
+.inf-card-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  margin-bottom: 0.4rem;
+  color: var(--cream);
+  letter-spacing: -0.01em;
+}
+.inf-card-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* style variants — every Nth card gets a different layout */
+.inf-card.v-cover {
+  /* centered title style */
+  justify-content: center;
+  text-align: center;
+}
+.inf-card.v-cover .inf-card-num {
+  font-size: 1rem;
+  font-style: normal;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.2em;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+.inf-card.v-cover .inf-card-num small {
+  display: inline;
+  margin-right: 0.5rem;
+}
+.inf-card.v-cover .inf-card-title {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1.05;
+  margin-bottom: 0.75rem;
+}
+.inf-card.v-vertical {
+  /* japanese vertical accent */
+  position: absolute;
+}
+.inf-card.v-vertical .vertical-accent {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.25rem;
+  font-family: 'Noto Serif JP', serif;
+  writing-mode: vertical-rl;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  color: rgba(244, 236, 216, 0.6);
+}
+
+/* current row indicator (top-left) */
+.inf-row-label {
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  z-index: 12;
+  pointer-events: none;
+  max-width: 320px;
+}
+.inf-row-label .num-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.inf-row-label .num-line::before {
+  content: '';
+  display: inline-block;
+  width: 22px; height: 1px;
+  background: var(--gold);
+}
+.inf-row-label .row-name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  color: var(--cream);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: color 0.6s ease;
+}
+.inf-row-label .row-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: 0.6rem;
+  opacity: 0.55;
+}
+
+/* glassmorph dropdown inside the stage */
+.inf-nav {
+  position: absolute;
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 13;
+  width: min(380px, 70vw);
+}
+.inf-nav .dropdown-trigger {
+  width: 100%;
+}
+.inf-nav .dropdown-panel {
+  max-height: 360px;
+}
+
+/* bottom hint */
+.inf-hint {
+  position: absolute;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: 0.55;
+  padding: 0.55rem 1.25rem;
+  background: rgba(244, 236, 216, 0.05);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(244, 236, 216, 0.1);
+  border-radius: 100px;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .inf-stage { height: 70vh; min-height: 520px; }
+  .inf-card { width: 180px; height: 220px; padding: 1rem; }
+  .inf-card-num { font-size: 2.2rem; }
+  .inf-card-title { font-size: 0.9rem; }
+  .inf-row-label { top: 1.25rem; left: 1.25rem; max-width: 60%; }
+  .inf-nav { display: none; }
+  .inf-hint { font-size: 0.55rem; padding: 0.45rem 1rem; }
+}
+
+/* ========================================
+   HAKI PARTICLE FIELD
+   ======================================== */
+.haki-stage {
+  position: relative;
+  height: 100vh;
+  background: var(--bg-deep);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 0;
+  margin-top: 6rem;
+}
+#haki-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.haki-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 2rem;
+}
+.haki-quote {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--cream);
+  margin-bottom: 1rem;
+  max-width: 32ch;
+  line-height: 1.4;
+  margin-inline: auto;
+}
+.haki-author {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+}
+
+/* ========================================
+   IDEATION TAG (persistent corner badge)
+   ======================================== */
+.ideation-tag {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9000;
+  padding: 0.55rem 1rem;
+  background: rgba(244, 236, 216, 0.05);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(244, 236, 216, 0.12);
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cream);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 216, 0.18);
+}
+.ideation-tag .pulse {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 2s ease-in-out infinite;
+}
+@media (max-width: 768px) {
+  .ideation-tag { font-size: 0.55rem; padding: 0.45rem 0.8rem; top: 1rem; right: 1rem; }
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+footer {
+  padding: 4rem 6vw;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.4;
+  background: var(--bg-deep);
+}
+
+/* ========================================
+   UTILITY
+   ======================================== */
+.hover-grow:hover { cursor: none; }
+
+@media (max-width: 768px) {
+  .specimen { grid-template-columns: 1fr; gap: 1rem; }
+  .hero-bottom { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+  body { cursor: auto; }
+  .cursor-dot, .cursor-ring { display: none; }
+  .magnet, .brand-card, .dropdown-trigger, .dropdown-item, .glow-toggle { cursor: pointer; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Heat haze lens — follows cursor, creates localized blur/shimmer over glowing text -->
+<div class="heat-lens" id="heatLens"></div>
+
+<!-- Grain overlay -->
+<div class="bg-grain"></div>
+
+<!-- Persistent ideation tag (for when this lives on the real site) -->
+<div class="ideation-tag">
+  <span class="pulse"></span>
+  <span>Ideation · Concept Dev / v0.2</span>
+</div>
+
+<main>
+
+<!-- ============== HERO ============== -->
+<section class="hero">
+  <div class="hero-meta">
+    <span class="dot"></span>
+    <span>Design System / Preview</span>
+    <span style="opacity: 0.5">v0.2 — Apr 2026</span>
+  </div>
+  <h1 class="hero-title" id="heroTitle">
+    Sumanth<br>
+    <span class="accent">portfolio</span>
+  </h1>
+  <p class="hero-sub">
+    Worlds, worn-in. A preview of every tone, texture, and motion before we put one line of the real site into code.
+  </p>
+  <div class="hero-bottom">
+    <span>Inspired by Lusion / Oryzo</span>
+    <span>Scroll to explore →</span>
+  </div>
+</section>
+
+<!-- ============== COLOR PALETTE ============== -->
+<section>
+  <div class="section-label">01 / Color System</div>
+  <h2 class="section-title">Palette</h2>
+  <p class="section-desc">
+    Warm dark backgrounds (never pure black). Gold and cream do 90% of the work. Luffy red is reserved for hot accents only — three places maximum across the whole site. Sea-blue and violet support the Japanese Tower section transitions. Hover any swatch.
+  </p>
+
+  <div class="palette-grid">
+    <div class="swatch s-deep"><div class="swatch-name">--bg-deep</div><div><div class="swatch-hex">#0E0A07</div><div class="swatch-role">Footer / bookend</div></div></div>
+    <div class="swatch s-warm"><div class="swatch-name">--bg-warm</div><div><div class="swatch-hex">#1A130D</div><div class="swatch-role">Main sections</div></div></div>
+    <div class="swatch s-amber"><div class="swatch-name">--bg-amber</div><div><div class="swatch-hex">#2B1A0F</div><div class="swatch-role">Hero / opening</div></div></div>
+    <div class="swatch s-twilight"><div class="swatch-name">--bg-twilight</div><div><div class="swatch-hex">#1B1530</div><div class="swatch-role">JP Pagoda</div></div></div>
+    <div class="swatch s-cream"><div class="swatch-name">--cream</div><div><div class="swatch-hex">#F4ECD8</div><div class="swatch-role">Primary text</div></div></div>
+    <div class="swatch s-cream-soft"><div class="swatch-name">--cream-soft</div><div><div class="swatch-hex">#E8DFC6</div><div class="swatch-role">Secondary</div></div></div>
+    <div class="swatch s-paper"><div class="swatch-name">--paper</div><div><div class="swatch-hex">#F8F1DE</div><div class="swatch-role">Light bg</div></div></div>
+    <div class="swatch s-gold"><div class="swatch-name">--gold</div><div><div class="swatch-hex">#D4A24C</div><div class="swatch-role">Primary accent</div></div></div>
+    <div class="swatch s-gold-bright"><div class="swatch-name">--gold-bright</div><div><div class="swatch-hex">#F2BC57</div><div class="swatch-role">Hover / glow</div></div></div>
+    <div class="swatch s-luffy"><div class="swatch-name">--luffy-red</div><div><div class="swatch-hex">#C8362C</div><div class="swatch-role">Hot accent</div></div></div>
+    <div class="swatch s-sea"><div class="swatch-name">--sea</div><div><div class="swatch-hex">#2E7A8F</div><div class="swatch-role">JP Pagoda</div></div></div>
+    <div class="swatch s-sea-bright"><div class="swatch-name">--sea-bright</div><div><div class="swatch-hex">#4FB3C8</div><div class="swatch-role">Sea highlight</div></div></div>
+    <div class="swatch s-violet"><div class="swatch-name">--violet</div><div><div class="swatch-hex">#5B4B8A</div><div class="swatch-role">Twilight accent</div></div></div>
+    <div class="swatch s-steel"><div class="swatch-name">--steel</div><div><div class="swatch-hex">#6B7280</div><div class="swatch-role">Dividers</div></div></div>
+    <div class="swatch s-steel-cool"><div class="swatch-name">--steel-cool</div><div><div class="swatch-hex">#8A95A0</div><div class="swatch-role">Tech labels</div></div></div>
+  </div>
+</section>
+
+<!-- ============== TYPOGRAPHY ============== -->
+<section>
+  <div class="section-label">02 / Typography</div>
+  <h2 class="section-title">Type Stack</h2>
+  <p class="section-desc">
+    Four families, all free from Google Fonts. Plus Jakarta carries the structure. Fraunces does the editorial italic moments. JetBrains Mono labels the technical layer. Noto Serif JP appears once, for the JP Pagoda section's kanji.
+  </p>
+
+  <div class="type-stack">
+    <!-- Plus Jakarta -->
+    <div class="specimen">
+      <div class="specimen-meta">
+        <span class="label">A. Plus Jakarta Sans</span>
+        wght: 400 / 500 / 700 / 800<br>
+        license: SIL Open Font<br>
+        <span class="role">Structural workhorse — headings (800), body copy (400), UI labels (500). Most of the site sits here. Geometric but with enough character to avoid feeling sterile.</span>
+      </div>
+      <div>
+        <div class="demo-jakarta-display">More than just<br>a 3D artist.</div>
+        <p class="demo-jakarta-body">
+          I build worlds where every prop has weight, every shadow has reason, and every frame earns its place. Multimedia BA from JNAFAU with international client experience, currently building toward an MA in Germany.
+        </p>
+        <div class="demo-jakarta-medium">— Plus Jakarta Sans, weights 400 / 500 / 800</div>
+      </div>
+    </div>
+
+    <!-- Fraunces -->
+    <div class="specimen">
+      <div class="specimen-meta">
+        <span class="label">B. Fraunces (SOFT axis)</span>
+        wght: 400 / 700 / 900<br>
+        opsz: 9–144 (variable)<br>
+        SOFT: 100 (variable)<br>
+        <span class="role">Editorial italic moments. The Fraunces SOFT axis softens the serifs, giving warmth that pure Garamond or Caslon don't. Used for: section dividers, the philosophy giant word, the manifesto subtitles.</span>
+      </div>
+      <div>
+        <div class="demo-fraunces">Worlds, Worn-In.</div>
+        <p class="demo-fraunces-soft">
+          A practice grounded in observation, restraint, and the discipline of the production pipeline. Built with the soul of an anime frame.
+        </p>
+      </div>
+    </div>
+
+    <!-- Mono -->
+    <div class="specimen">
+      <div class="specimen-meta">
+        <span class="label">C. JetBrains Mono</span>
+        wght: 400 / 500<br>
+        license: SIL Open Font<br>
+        <span class="role">The technical layer. Used for: scroll percentages, section numbers, technical pipeline notation, the BibTeX-style artist statement, button labels, footnotes. Sells the engineering credibility behind the craft.</span>
+      </div>
+      <div class="demo-mono"><span class="com">// pipeline notation, philosophy section</span>
+<span class="key">subdiv</span>: 3 → <span class="key">polycount</span>: 240k → <span class="key">bake</span>: 4k → <span class="key">composite</span>: ACES
+
+<span class="com">// artist statement, BibTeX style</span>
+@portfolio{<span class="str">sumanth2026</span>,
+  title  = {<span class="str">Worlds, Worn-In</span>},
+  author = {<span class="str">Sumanth, S.</span>},
+  notes  = {<span class="str">3D environments grounded
+            in observational craft.</span>},
+  cite   = {<span class="str">pls do, my visa needs it</span>}
+}</div>
+    </div>
+
+    <!-- Noto Serif JP -->
+    <div class="specimen">
+      <div class="specimen-meta">
+        <span class="label">D. Noto Serif JP</span>
+        wght: 400 / 700<br>
+        license: SIL Open Font<br>
+        <span class="role">Used exactly once — the kanji moment in the JP Pagoda section. Restraint matters. Appearing once makes it earn its presence; appearing repeatedly makes it costume.</span>
+      </div>
+      <div>
+        <div class="demo-jp">夕暮れの塔</div>
+        <div class="demo-jp-sub">Yūgure no Tō — Tower at Twilight</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== GLASSMORPHISM ============== -->
+<section>
+  <div class="section-label">03 / Liquid Glass</div>
+  <h2 class="section-title">Glassmorphism</h2>
+  <p class="section-desc">
+    Three variants tested side-by-side. V1 is the standard — used for the hero "Designed By" card. V2 is the heaviest blur — used for floating navigation when over busy content. V3 has the gradient edge highlight — used for the dropdown menu inside the infinity grid. Hover any card.
+  </p>
+
+  <div class="glass-stage">
+    <div class="glass-orb-3"></div>
+    <div class="glass-noise"></div>
+    <div class="glass-card glass-v1">
+      <div>
+        <div class="glass-card-label">Variant 01 / Standard</div>
+        <div class="glass-card-title">Designed by Sumanth</div>
+        <div class="glass-card-desc">3D environments, props, and worlds. Currently building toward an MA in Germany. Available for collaborations.</div>
+      </div>
+      <div class="glass-card-foot">blur: 20px / sat: 140%</div>
+    </div>
+    <div class="glass-card glass-v2">
+      <div>
+        <div class="glass-card-label">Variant 02 / Heavy</div>
+        <div class="glass-card-title">Floating navigation</div>
+        <div class="glass-card-desc">Used when the card sits over photographic or busy content. Heavier blur isolates content from the chaos behind it.</div>
+      </div>
+      <div class="glass-card-foot">blur: 40px / sat: 180%</div>
+    </div>
+    <div class="glass-card glass-v3">
+      <div>
+        <div class="glass-card-label">Variant 03 / Edge-lit</div>
+        <div class="glass-card-title">Premium / Featured</div>
+        <div class="glass-card-desc">Gradient surface plus inner highlight gives it a glass-with-light-on-it feeling. Used sparingly on important panels.</div>
+      </div>
+      <div class="glass-card-foot">blur: 30px / sat: 160% + edge</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== GLOW MOMENT ============== -->
+<section>
+  <div class="section-label">04 / Glow Moment</div>
+  <h2 class="section-title">Text → Page Light</h2>
+  <p class="section-desc">
+    The "wearable / worldbuilt" moment from the build plan. Click the button. The text begins to glow, layered text-shadows bleed into the surrounding background, and the page background warms in sympathy — as if the page itself is responding to the light. On the real site, the strawhat 3D model will pick up a warm rim light from the same source.
+  </p>
+
+  <div class="glow-stage" id="glowStage">
+    <div class="glow-text" id="glowText">It's worldbuilt.</div>
+    <button class="glow-toggle" id="glowToggle">[ Trigger Glow ]</button>
+  </div>
+</section>
+
+<!-- ============== SPOTLIGHT ============== -->
+<section>
+  <div class="section-label">05 / Cursor Spotlight</div>
+  <h2 class="section-title">Giant-Word Reveal</h2>
+  <p class="section-desc">
+    The text gradient is anchored to your cursor position. Move your cursor across the word — light follows. Used in the philosophy / process section. The single most-effective "good design" cue we can apply to a giant-word moment.
+  </p>
+
+  <div class="spotlight-stage" id="spotlightStage">
+    <div class="spotlight-text">CRAFT</div>
+  </div>
+</section>
+
+<!-- ============== MAGNETIC BUTTONS ============== -->
+<section>
+  <div class="section-label">06 / Magnetic Cursor</div>
+  <h2 class="section-title">Interactive Pulls</h2>
+  <p class="section-desc">
+    Hover near any button. The button drifts subtly toward your cursor before you arrive. Tiny effect, large feel. Applied to all primary CTAs across the site — CV download, contact, project links.
+  </p>
+
+  <div class="magnet-row">
+    <a class="magnet primary" data-magnet>Download CV <span class="arrow">↗</span></a>
+    <a class="magnet" data-magnet>View on ArtStation <span class="arrow">↗</span></a>
+    <a class="magnet" data-magnet>hello@sumanth.dev <span class="arrow">↗</span></a>
+    <a class="magnet danger" data-magnet>Set Sail <span class="arrow">→</span></a>
+  </div>
+</section>
+
+<!-- ============== BRAND HOVER ============== -->
+<section>
+  <div class="section-label">07 / Brand Per-Row Glow</div>
+  <h2 class="section-title">Infinity Grid Cards</h2>
+  <p class="section-desc">
+    A preview of how each company's cards will glow in their own brand color inside the infinity grid. Hover any card. Border, shadow, and a soft radial glow behind the content all respond. Same component, different CSS variable per brand. Six brands, zero extra code per brand.
+  </p>
+
+  <div class="brand-grid">
+    <div class="brand-card" style="--brand-color: #C8362C;">
+      <div class="brand-mark">CTP</div>
+      <div class="brand-meta">
+        <div class="brand-name">Classic Partnership</div>
+        <div class="brand-count">7 projects · Toronto, 2025</div>
+      </div>
+    </div>
+    <div class="brand-card" style="--brand-color: #E63946;">
+      <div class="brand-mark">Midea</div>
+      <div class="brand-meta">
+        <div class="brand-name">Midea Canada</div>
+        <div class="brand-count">5 projects · Q3 launches</div>
+      </div>
+    </div>
+    <div class="brand-card" style="--brand-color: #F77F00;">
+      <div class="brand-mark">HD</div>
+      <div class="brand-meta">
+        <div class="brand-name">Home Depot CA</div>
+        <div class="brand-count">4 projects · Display campaigns</div>
+      </div>
+    </div>
+    <div class="brand-card" style="--brand-color: #4FB3C8;">
+      <div class="brand-mark">KD</div>
+      <div class="brand-meta">
+        <div class="brand-name">KD Displays</div>
+        <div class="brand-count">3 projects · Retail visuals</div>
+      </div>
+    </div>
+    <div class="brand-card" style="--brand-color: #F2BC57;">
+      <div class="brand-mark">GC</div>
+      <div class="brand-meta">
+        <div class="brand-name">GC Burger</div>
+        <div class="brand-count">2 projects · Brand visuals</div>
+      </div>
+    </div>
+    <div class="brand-card" style="--brand-color: #5B4B8A;">
+      <div class="brand-mark">IH</div>
+      <div class="brand-meta">
+        <div class="brand-name">Investohome PR</div>
+        <div class="brand-count">3 projects · Real-estate vis</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== DROPDOWN ============== -->
+<section>
+  <div class="section-label">08 / Glassmorph Dropdown</div>
+  <h2 class="section-title">Project Index</h2>
+  <p class="section-desc">
+    The floating menu that lives at the top of the infinity grid. Click to open. The list shows every project across every company so nothing in the drift gets missed — clicking any item flies that card to the focused position. Acts as both navigation and table of contents.
+  </p>
+
+  <div class="dropdown-stage">
+    <div class="dropdown" id="dropdown">
+      <button class="dropdown-trigger" id="ddTrigger">
+        <span>All Projects · 24 works</span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="dropdown-panel">
+        <div class="dropdown-group">Midea Canada</div>
+        <div class="dropdown-item"><span>Air Conditioner Q3 Launch</span><span class="num">01</span></div>
+        <div class="dropdown-item"><span>Smart Home Series</span><span class="num">02</span></div>
+        <div class="dropdown-item"><span>Sub-brand: Comfee</span><span class="num">03</span></div>
+        <div class="dropdown-group">Home Depot Canada</div>
+        <div class="dropdown-item"><span>Holiday Display Campaign</span><span class="num">04</span></div>
+        <div class="dropdown-item"><span>Garden Tools Visual Set</span><span class="num">05</span></div>
+        <div class="dropdown-group">KD Displays</div>
+        <div class="dropdown-item"><span>Retail Standee Series</span><span class="num">06</span></div>
+        <div class="dropdown-item"><span>POS Material Pack</span><span class="num">07</span></div>
+        <div class="dropdown-group">GC Burger</div>
+        <div class="dropdown-item"><span>Menu Photography Renders</span><span class="num">08</span></div>
+        <div class="dropdown-group">Investohome PR</div>
+        <div class="dropdown-item"><span>Property Visualizations</span><span class="num">09</span></div>
+        <div class="dropdown-item"><span>Lifestyle Lobby Renders</span><span class="num">10</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== INFINITY GRID ============== -->
+<section class="inf-section">
+  <div class="section-label">09 / Infinity Grid</div>
+  <h2 class="section-title">Client Archive</h2>
+  <p class="section-desc">
+    Half-of-8 style. Every row is one company; cards repeat in both directions, so the plane never ends. Move your cursor — the plane drifts the opposite way and tilts in 3D from your gaze. The label top-left updates to whichever company you're hovering over. Each company has its own glow color on hover. The dropdown top-center is the index — every project across every company, so nothing in the drift gets missed. <strong style="color: var(--gold);">On phone or tablet: drag with your finger, release for momentum, snap to nearest card.</strong>
+  </p>
+
+  <div class="inf-stage" id="infStage">
+    <!-- current row label -->
+    <div class="inf-row-label">
+      <div class="num-line"><span id="infRowNum">01</span> · Company</div>
+      <div class="row-name" id="infRowName">Midea Canada</div>
+      <div class="row-sub" id="infRowSub">Q3 2025 Campaign</div>
+    </div>
+
+    <!-- glassmorph dropdown -->
+    <div class="inf-nav">
+      <div class="dropdown" id="infDropdown">
+        <button class="dropdown-trigger">
+          <span>Project Index · 30 works</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="dropdown-panel" id="infDropdownPanel">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- the plane -->
+    <div class="inf-plane" id="infPlane">
+      <!-- cards populated by JS -->
+    </div>
+
+    <!-- hint -->
+    <div class="inf-hint" id="infHint">Move cursor to drift · Drag to swipe</div>
+  </div>
+</section>
+
+<!-- ============== HAKI PARTICLES ============== -->
+<section style="padding: 0; border-bottom: 0;">
+  <div style="padding: 8rem 6vw 4rem;">
+    <div class="section-label">10 / Haki Particle Field</div>
+    <h2 class="section-title">The Closer</h2>
+    <p class="section-desc">
+      The final-section particle field. Move your cursor through it — particles deflect from the cursor like a soft repulsion field. ~600 particles, canvas 2D, runs at 60fps. Replaces Lusion's coffee beans with a golden Haki aura. The same canvas approach scales fine on phones at 200 particles.
+    </p>
+  </div>
+
+  <div class="haki-stage">
+    <canvas id="haki-canvas"></canvas>
+    <div class="haki-content">
+      <p class="haki-quote">"My coaster? If you want it, I'll let you have it. Look for it! I left everything I gathered together in one piece!"</p>
+      <p class="haki-author">— Gol D. Roger</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Sumanth · Design System Preview · v0.2 · April 2026
+</footer>
+
+<script>
+// =====================================================
+// Custom Cursor
+// =====================================================
+const cursorDot = document.getElementById('cursorDot');
+const cursorRing = document.getElementById('cursorRing');
+let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+let rx = mx, ry = my;
+
+document.addEventListener('mousemove', (e) => {
+  mx = e.clientX;
+  my = e.clientY;
+  cursorDot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+});
+
+function tickCursor() {
+  rx += (mx - rx) * 0.18;
+  ry += (my - ry) * 0.18;
+  cursorRing.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+  requestAnimationFrame(tickCursor);
+}
+tickCursor();
+
+// expand cursor on hoverable elements
+document.querySelectorAll('a, button, [data-magnet], .brand-card, .swatch, .glass-card, .dropdown-item, .glow-toggle').forEach(el => {
+  el.addEventListener('mouseenter', () => cursorRing.classList.add('expanded'));
+  el.addEventListener('mouseleave', () => cursorRing.classList.remove('expanded'));
+});
+// Delegated handlers for dynamically-added items (infinity grid cards)
+document.addEventListener('mouseover', (e) => {
+  if (e.target.closest('.inf-card, .dropdown-item')) cursorRing.classList.add('expanded');
+});
+document.addEventListener('mouseout', (e) => {
+  if (e.target.closest('.inf-card, .dropdown-item')) cursorRing.classList.remove('expanded');
+});
+
+// =====================================================
+// Glow stage toggle
+// =====================================================
+const glowStage = document.getElementById('glowStage');
+const glowToggle = document.getElementById('glowToggle');
+glowToggle.addEventListener('click', () => {
+  glowStage.classList.toggle('active');
+  glowToggle.textContent = glowStage.classList.contains('active') ? '[ Calm ]' : '[ Trigger Glow ]';
+});
+
+// =====================================================
+// Spotlight giant word — track cursor inside stage
+// =====================================================
+const spotlightStage = document.getElementById('spotlightStage');
+spotlightStage.addEventListener('mousemove', (e) => {
+  const rect = spotlightStage.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * 100;
+  const y = ((e.clientY - rect.top) / rect.height) * 100;
+  spotlightStage.style.setProperty('--mx', x + '%');
+  spotlightStage.style.setProperty('--my', y + '%');
+});
+
+// =====================================================
+// Magnetic buttons
+// =====================================================
+document.querySelectorAll('[data-magnet]').forEach(btn => {
+  btn.addEventListener('mousemove', (e) => {
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = (e.clientX - cx) * 0.25;
+    const dy = (e.clientY - cy) * 0.4;
+    btn.style.transform = `translate(${dx}px, ${dy}px)`;
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+  });
+});
+
+// =====================================================
+// Dropdown
+// =====================================================
+const dropdown = document.getElementById('dropdown');
+const ddTrigger = document.getElementById('ddTrigger');
+ddTrigger.addEventListener('click', () => dropdown.classList.toggle('open'));
+document.addEventListener('click', (e) => {
+  if (!dropdown.contains(e.target)) dropdown.classList.remove('open');
+});
+
+// =====================================================
+// HEAT HAZE LENS — soft cursor-following lens that creates
+// a localized blur/disturbance over hero text. The text
+// itself never deforms — only the air "above" it shimmers.
+// Activated only when cursor is near hero title.
+// =====================================================
+(function () {
+  const heatLens = document.getElementById('heatLens');
+  const heroTitle = document.getElementById('heroTitle');
+  if (!heatLens || !heroTitle) return;
+
+  let lensX = window.innerWidth / 2;
+  let lensY = -200;
+  let targetX = window.innerWidth / 2;
+  let targetY = -200;
+  let nearText = false;
+
+  document.addEventListener('mousemove', (e) => {
+    targetX = e.clientX;
+    targetY = e.clientY;
+    // detect proximity to hero text
+    const rect = heroTitle.getBoundingClientRect();
+    const padding = 80;
+    const inX = e.clientX >= rect.left - padding && e.clientX <= rect.right + padding;
+    const inY = e.clientY >= rect.top - padding && e.clientY <= rect.bottom + padding;
+    const wasNear = nearText;
+    nearText = inX && inY;
+    if (nearText && !wasNear) {
+      heatLens.classList.add('active');
+      heroTitle.classList.add('hot');
+    } else if (!nearText && wasNear) {
+      heatLens.classList.remove('active');
+      heroTitle.classList.remove('hot');
+    }
+  });
+
+  function tickLens() {
+    // ease toward target — a slight lag creates "heat trails behind cursor" feel
+    lensX += (targetX - lensX) * 0.22;
+    lensY += (targetY - lensY) * 0.22;
+    heatLens.style.transform = `translate(${lensX}px, ${lensY}px) translate(-50%, -50%)`;
+    requestAnimationFrame(tickLens);
+  }
+  tickLens();
+})();
+
+// =====================================================
+// INFINITY GRID — half-of-8 style with cursor drift,
+// 3D perspective tilt, row label, dropdown, and
+// touch drag with momentum + snap on mobile.
+// =====================================================
+(function () {
+  const stage = document.getElementById('infStage');
+  const plane = document.getElementById('infPlane');
+  const rowNumEl = document.getElementById('infRowNum');
+  const rowNameEl = document.getElementById('infRowName');
+  const rowSubEl = document.getElementById('infRowSub');
+  const ddPanel = document.getElementById('infDropdownPanel');
+  const infDd = document.getElementById('infDropdown');
+  const infHint = document.getElementById('infHint');
+  if (!stage) return;
+
+  const COMPANIES = [
+    { name: 'Midea Canada', color: '#E63946', sub: 'Q3 2025 Campaign · 6 works', projects: [
+      { title: 'Air Conditioner Series', type: 'Product Vis' },
+      { title: 'Smart Home Lineup', type: 'Hero Render' },
+      { title: 'Comfee Sub-brand', type: 'Brand Visual' },
+      { title: 'Refrigerator Launch', type: 'Campaign' },
+      { title: 'Washing Machine Hero', type: 'Product Vis' },
+      { title: 'Microwave Range', type: 'Product Vis' }
+    ]},
+    { name: 'Home Depot CA', color: '#F77F00', sub: 'Display Campaigns · 5 works', projects: [
+      { title: 'Spring Display Series', type: 'Display Campaign' },
+      { title: 'Holiday Endcaps', type: 'Print Visual' },
+      { title: 'Garden Tools Launch', type: 'Product Vis' },
+      { title: 'Tool Aisle Refresh', type: 'In-store' },
+      { title: 'Pro Loyalty Booklet', type: 'Print Layout' }
+    ]},
+    { name: 'Classic Partnership', color: '#C8362C', sub: 'Toronto · 2025 Placement', projects: [
+      { title: 'Studio Master Set', type: 'Internal Brand' },
+      { title: 'Pitch Deck Visuals', type: 'Presentation' },
+      { title: 'Studio Reel Cuts', type: 'Motion' },
+      { title: 'Award Submission Pack', type: 'Print Pack' },
+      { title: 'Studio Site Header', type: 'Web Hero' }
+    ]},
+    { name: 'KD Displays', color: '#4FB3C8', sub: 'Retail Visuals · 4 works', projects: [
+      { title: 'Retail Standee Series', type: 'POS Display' },
+      { title: 'Counter Mat Set', type: 'Print Visual' },
+      { title: 'Window Display Hero', type: 'Display Campaign' },
+      { title: 'POS Material Pack', type: 'Print Pack' }
+    ]},
+    { name: 'GC Burger', color: '#F2BC57', sub: 'Brand Visuals · 3 works', projects: [
+      { title: 'Menu Photo Set', type: 'Food Render' },
+      { title: 'Launch Day Hero', type: 'Brand Visual' },
+      { title: 'Storefront Mock', type: 'Mockup' }
+    ]},
+    { name: 'Investohome PR', color: '#9b7bd4', sub: 'Real Estate Visualization', projects: [
+      { title: 'Lobby Lifestyle', type: 'Architectural Vis' },
+      { title: 'Penthouse Tour', type: 'Walkthrough' },
+      { title: 'Exterior Twilight', type: 'Hero Render' },
+      { title: 'Floor Plan Visual', type: 'Diagram' },
+      { title: 'Brochure Cover', type: 'Print Hero' }
+    ]}
+  ];
+
+  const TILE_W = window.innerWidth < 768 ? 180 : 240;
+  const TILE_H = window.innerWidth < 768 ? 220 : 280;
+  // we generate enough cards to always fill stage with margin
+  let stageW = stage.clientWidth;
+  let stageH = stage.clientHeight;
+  let COLS = Math.ceil(stageW / TILE_W) + 3;  // extra so wrap is invisible
+  let ROWS = Math.ceil(stageH / TILE_H) + 3;
+
+  // plane offset (continuous, can grow large)
+  let planeX = 0, planeY = 0;
+  let targetVX = 0, targetVY = 0;          // per-frame velocity from cursor
+  let mouseX = stageW / 2, mouseY = stageH / 2;
+  let cursorActive = false;
+
+  // touch state
+  let touching = false;
+  let touchStartX = 0, touchStartY = 0;
+  let touchPlaneX = 0, touchPlaneY = 0;
+  let touchVX = 0, touchVY = 0;
+  let lastTouchX = 0, lastTouchY = 0;
+  let lastTouchTime = 0;
+
+  // cards pool
+  const cardPool = [];
+
+  function buildCards() {
+    plane.innerHTML = '';
+    cardPool.length = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const card = document.createElement('div');
+        card.className = 'inf-card v-poster';
+        card.dataset.col = c;
+        card.dataset.row = r;
+        // base position
+        card.style.left = (c * TILE_W) + 'px';
+        card.style.top  = (r * TILE_H) + 'px';
+        card.innerHTML = `
+          <div class="inf-card-top">
+            <div class="inf-card-num"><small>N°</small><span class="num-val">01</span></div>
+            <div class="inf-card-mark">·</div>
+          </div>
+          <div class="inf-card-bottom">
+            <div class="inf-card-title">Project Title</div>
+            <div class="inf-card-type">Type · Year</div>
+          </div>
+        `;
+        plane.appendChild(card);
+        cardPool.push(card);
+      }
+    }
+    plane.style.left = (-TILE_W * 1.5) + 'px';
+    plane.style.top  = (-TILE_H * 1.5) + 'px';
+  }
+
+  function updateCardContent() {
+    // for each card slot, compute which company/project to show
+    const colWrap = -Math.floor(planeX / TILE_W);
+    const rowWrap = -Math.floor(planeY / TILE_H);
+    cardPool.forEach((card) => {
+      const c = parseInt(card.dataset.col, 10);
+      const r = parseInt(card.dataset.row, 10);
+      const compIdx = ((r + rowWrap) % COMPANIES.length + COMPANIES.length) % COMPANIES.length;
+      const company = COMPANIES[compIdx];
+      const projIdx = ((c + colWrap) % company.projects.length + company.projects.length) % company.projects.length;
+      const proj = company.projects[projIdx];
+      // determine variant by absolute index sum
+      const variantSeed = ((c + colWrap) * 7 + (r + rowWrap) * 13) % 4;
+
+      // brand color
+      card.style.setProperty('--brand-color', company.color);
+      // background: gradient using brand color
+      const dim = darken(company.color, 0.62);
+      const mid = darken(company.color, 0.32);
+      if (variantSeed === 0) {
+        card.style.background = `linear-gradient(135deg, ${mid} 0%, ${dim} 100%)`;
+      } else if (variantSeed === 1) {
+        card.style.background = `linear-gradient(180deg, ${dim} 0%, ${mid} 100%)`;
+      } else if (variantSeed === 2) {
+        card.style.background = `radial-gradient(circle at 30% 30%, ${mid} 0%, ${dim} 80%)`;
+      } else {
+        card.style.background = `linear-gradient(45deg, ${dim} 0%, ${mid} 60%, ${dim} 100%)`;
+      }
+
+      // content
+      const numStr = String(projIdx + 1).padStart(2, '0');
+      card.querySelector('.num-val').textContent = numStr;
+      card.querySelector('.inf-card-title').textContent = proj.title;
+      card.querySelector('.inf-card-type').textContent = proj.type + ' · ' + company.name.split(' ')[0];
+      const markChar = company.name.charAt(0);
+      card.querySelector('.inf-card-mark').textContent = '·' + markChar + '·';
+    });
+  }
+
+  function darken(hex, amount) {
+    // simple darken: blend toward bg-deep
+    const h = hex.replace('#', '');
+    const r = parseInt(h.substring(0, 2), 16);
+    const g = parseInt(h.substring(2, 4), 16);
+    const b = parseInt(h.substring(4, 6), 16);
+    const tr = 14, tg = 10, tb = 7; // bg-deep
+    const nr = Math.round(r * (1 - amount) + tr * amount);
+    const ng = Math.round(g * (1 - amount) + tg * amount);
+    const nb = Math.round(b * (1 - amount) + tb * amount);
+    return `rgb(${nr}, ${ng}, ${nb})`;
+  }
+
+  // ----- main update loop -----
+  function tick() {
+    // apply velocity to plane (only on desktop cursor mode)
+    if (cursorActive && !touching) {
+      planeX += targetVX;
+      planeY += targetVY;
+      targetVX *= 0.92;
+      targetVY *= 0.92;
+    } else if (!touching) {
+      // momentum after touch release
+      planeX += touchVX;
+      planeY += touchVY;
+      touchVX *= 0.94;
+      touchVY *= 0.94;
+      // snap when momentum effectively stops
+      if (Math.abs(touchVX) < 0.05 && Math.abs(touchVY) < 0.05 && (touchVX !== 0 || touchVY !== 0)) {
+        // snap to nearest tile
+        const targetX = Math.round(planeX / TILE_W) * TILE_W;
+        const targetY = Math.round(planeY / TILE_H) * TILE_H;
+        planeX += (targetX - planeX) * 0.15;
+        planeY += (targetY - planeY) * 0.15;
+        if (Math.abs(targetX - planeX) < 0.5 && Math.abs(targetY - planeY) < 0.5) {
+          planeX = targetX; planeY = targetY;
+          touchVX = touchVY = 0;
+        }
+      }
+    }
+
+    // translate plane by fractional offset
+    const fracX = ((planeX % TILE_W) + TILE_W) % TILE_W;
+    const fracY = ((planeY % TILE_H) + TILE_H) % TILE_H;
+    plane.style.transform = `translate3d(${fracX - TILE_W}px, ${fracY - TILE_H}px, 0)`;
+
+    // update content based on integer wrap
+    updateCardContent();
+
+    // 3D tilt per card (only when cursor in stage)
+    const stageRect = stage.getBoundingClientRect();
+    cardPool.forEach((card) => {
+      const cardRect = card.getBoundingClientRect();
+      const cardCx = cardRect.left + cardRect.width / 2 - stageRect.left;
+      const cardCy = cardRect.top + cardRect.height / 2 - stageRect.top;
+      const dx = mouseX - cardCx;
+      const dy = mouseY - cardCy;
+      const dist = Math.hypot(dx, dy);
+      const maxDist = 700;
+      const factor = Math.min(1, dist / maxDist);
+      // tilt toward the cursor (cards near edges tilt more)
+      const tiltY = (dx / 80);
+      const tiltX = -(dy / 80);
+      const z = -factor * 80;
+      const scale = 1 - factor * 0.08;
+      card.style.transform = `translate3d(0,0,${z}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${scale})`;
+      card.style.opacity = (1 - factor * 0.35).toFixed(2);
+    });
+
+    // update current company label based on which row's center is closest to viewport center
+    const centerY = stageH / 2;
+    let closestRow = 0, closestDist = Infinity;
+    cardPool.forEach((card) => {
+      const r = parseInt(card.dataset.row, 10);
+      // approx card screen center
+      const cardScreenY = (r * TILE_H) + (fracY - TILE_H) + (TILE_H / 2);
+      const d = Math.abs(cardScreenY - centerY);
+      if (d < closestDist) { closestDist = d; closestRow = r; }
+    });
+    const rowWrap = -Math.floor(planeY / TILE_H);
+    const compIdx = ((closestRow + rowWrap) % COMPANIES.length + COMPANIES.length) % COMPANIES.length;
+    const company = COMPANIES[compIdx];
+    rowNumEl.textContent = String(compIdx + 1).padStart(2, '0');
+    rowNameEl.textContent = company.name;
+    rowSubEl.textContent = company.sub;
+    rowNameEl.style.color = company.color;
+
+    requestAnimationFrame(tick);
+  }
+
+  // ----- desktop cursor drift -----
+  stage.addEventListener('mouseenter', () => { cursorActive = true; if (infHint) infHint.style.opacity = 0; });
+  stage.addEventListener('mouseleave', () => { cursorActive = false; targetVX = targetVY = 0; if (infHint) infHint.style.opacity = ''; });
+  stage.addEventListener('mousemove', (e) => {
+    const r = stage.getBoundingClientRect();
+    mouseX = e.clientX - r.left;
+    mouseY = e.clientY - r.top;
+    // velocity from cursor distance to center (drift opposite, reach plateau)
+    const dx = mouseX - stageW / 2;
+    const dy = mouseY - stageH / 2;
+    targetVX = -(dx / stageW) * 6;
+    targetVY = -(dy / stageH) * 6;
+  });
+
+  // ----- touch drag with momentum + snap -----
+  stage.addEventListener('touchstart', (e) => {
+    if (!e.touches[0]) return;
+    touching = true;
+    touchStartX = lastTouchX = e.touches[0].clientX;
+    touchStartY = lastTouchY = e.touches[0].clientY;
+    touchPlaneX = planeX;
+    touchPlaneY = planeY;
+    touchVX = touchVY = 0;
+    lastTouchTime = performance.now();
+    if (infHint) infHint.style.opacity = 0;
+  }, { passive: true });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (!touching || !e.touches[0]) return;
+    const tx = e.touches[0].clientX;
+    const ty = e.touches[0].clientY;
+    const dx = tx - touchStartX;
+    const dy = ty - touchStartY;
+    planeX = touchPlaneX + dx;
+    planeY = touchPlaneY + dy;
+    // track velocity
+    const now = performance.now();
+    const dt = Math.max(1, now - lastTouchTime);
+    touchVX = (tx - lastTouchX) * 16 / dt;
+    touchVY = (ty - lastTouchY) * 16 / dt;
+    lastTouchX = tx;
+    lastTouchY = ty;
+    lastTouchTime = now;
+    // also feed mouseX/Y for tilt
+    const r = stage.getBoundingClientRect();
+    mouseX = tx - r.left;
+    mouseY = ty - r.top;
+  }, { passive: true });
+
+  stage.addEventListener('touchend', () => {
+    touching = false;
+    // momentum is already in touchVX/Y; tick() handles decay + snap
+    setTimeout(() => { if (infHint) infHint.style.opacity = ''; }, 1500);
+  });
+
+  // ----- dropdown population -----
+  function buildDropdown() {
+    let html = '';
+    COMPANIES.forEach((co, ci) => {
+      html += `<div class="dropdown-group" style="color: ${co.color}">${co.name}</div>`;
+      co.projects.forEach((p, pi) => {
+        const num = String(pi + 1).padStart(2, '0');
+        html += `<div class="dropdown-item" data-co="${ci}" data-pj="${pi}"><span>${p.title}</span><span class="num">${num}</span></div>`;
+      });
+    });
+    ddPanel.innerHTML = html;
+    // total count
+    const total = COMPANIES.reduce((acc, c) => acc + c.projects.length, 0);
+    infDd.querySelector('.dropdown-trigger span:first-child').textContent = `Project Index · ${total} works`;
+    // click any item -> fly that card to focus (set planeX/Y to bring company row to center, project col to center)
+    ddPanel.querySelectorAll('.dropdown-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const co = parseInt(item.dataset.co, 10);
+        const pj = parseInt(item.dataset.pj, 10);
+        // find current closest row to viewport, then offset to target company
+        const targetRowOffset = -co * TILE_H;
+        const targetColOffset = -pj * TILE_W;
+        // set plane to bring (co, pj) to center
+        // we want: card at (col, row) where col % projects = pj, row % comps = co, to be near viewport center
+        // simplification: snap planeY so that company "co" row is at viewport center
+        // since rowWrap = -floor(planeY/TILE_H), to make compIdx = co at our centerRow=ROWS/2:
+        // compIdx = (centerRow + rowWrap) mod COMPANIES.length = co
+        // → rowWrap = (co - centerRow) mod COMPANIES.length
+        // → planeY ≈ -rowWrap * TILE_H + (TILE_H/2) - centerRow*TILE_H ... easier to set proportional
+        const desiredRowWrap = co - Math.floor(ROWS / 2);
+        const desiredColWrap = pj - Math.floor(COLS / 2);
+        // ease toward target via touchVX/Y drift
+        const targetPlaneY = -desiredRowWrap * TILE_H;
+        const targetPlaneX = -desiredColWrap * TILE_W;
+        // jump close, ease last bit by injecting velocity
+        planeX = (planeX * 0.4) + (targetPlaneX * 0.6);
+        planeY = (planeY * 0.4) + (targetPlaneY * 0.6);
+        touchVX = (targetPlaneX - planeX) * 0.05;
+        touchVY = (targetPlaneY - planeY) * 0.05;
+        infDd.classList.remove('open');
+      });
+    });
+    // toggle handled by global dropdown listener, but rebind for inf one (it's separate from section 08's)
+    const trigger = infDd.querySelector('.dropdown-trigger');
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      infDd.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!infDd.contains(e.target)) infDd.classList.remove('open');
+    });
+  }
+
+  // ----- resize handling -----
+  function handleResize() {
+    stageW = stage.clientWidth;
+    stageH = stage.clientHeight;
+    COLS = Math.ceil(stageW / TILE_W) + 3;
+    ROWS = Math.ceil(stageH / TILE_H) + 3;
+    buildCards();
+  }
+  window.addEventListener('resize', handleResize);
+
+  // init
+  buildCards();
+  buildDropdown();
+  // small initial drift to suggest motion
+  targetVX = 1.5; targetVY = 0.6;
+  setTimeout(() => { targetVX = 0; targetVY = 0; }, 400);
+  tick();
+})();
+
+// =====================================================
+// Haki Particle Field
+// =====================================================
+const canvas = document.getElementById('haki-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let cursorX = -9999, cursorY = -9999;
+const PARTICLE_COUNT = 600;
+
+function setupCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+}
+
+function makeParticle() {
+  const w = canvas.getBoundingClientRect().width;
+  const h = canvas.getBoundingClientRect().height;
+  return {
+    x: Math.random() * w,
+    y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3 - 0.15, // slight upward drift
+    r: Math.random() * 1.6 + 0.4,
+    base_r: Math.random() * 1.6 + 0.4,
+    a: Math.random() * 0.5 + 0.2,
+    hue: 35 + Math.random() * 15, // gold range
+    lightness: 50 + Math.random() * 25
+  };
+}
+
+function initParticles() {
+  setupCanvas();
+  particles = [];
+  for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(makeParticle());
+}
+
+function drawHaki() {
+  const w = canvas.getBoundingClientRect().width;
+  const h = canvas.getBoundingClientRect().height;
+  ctx.clearRect(0, 0, w, h);
+
+  for (let p of particles) {
+    // cursor repulsion
+    const dx = p.x - cursorX;
+    const dy = p.y - cursorY;
+    const dist = Math.hypot(dx, dy);
+    const repelRadius = 180;
+    if (dist < repelRadius) {
+      const force = ((repelRadius - dist) / repelRadius) * 1.4;
+      p.vx += (dx / (dist + 0.1)) * force;
+      p.vy += (dy / (dist + 0.1)) * force;
+      p.r = p.base_r + force * 1.5;
+    } else {
+      p.r += (p.base_r - p.r) * 0.1;
+    }
+
+    // motion + damping
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    // gentle upward drift baseline
+    p.vy -= 0.005;
+
+    // wrap
+    if (p.x < -10) p.x = w + 10;
+    if (p.x > w + 10) p.x = -10;
+    if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+    if (p.y > h + 10) p.y = -10;
+
+    // draw with glow
+    const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 6);
+    glow.addColorStop(0, `hsla(${p.hue}, 80%, ${p.lightness}%, ${p.a})`);
+    glow.addColorStop(0.4, `hsla(${p.hue}, 80%, ${p.lightness}%, ${p.a * 0.3})`);
+    glow.addColorStop(1, `hsla(${p.hue}, 80%, ${p.lightness}%, 0)`);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // bright core
+    ctx.fillStyle = `hsla(${p.hue + 5}, 90%, ${p.lightness + 20}%, ${p.a + 0.4})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(drawHaki);
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  cursorX = e.clientX - rect.left;
+  cursorY = e.clientY - rect.top;
+});
+canvas.addEventListener('mouseleave', () => {
+  cursorX = -9999; cursorY = -9999;
+});
+
+window.addEventListener('resize', () => {
+  setupCanvas();
+});
+
+initParticles();
+drawHaki();
+</script>
+
+</body>
+</html>
