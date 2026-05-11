@@ -227,8 +227,10 @@
               sheenColor: new THREE.Color(0xffd28a),
               clearcoat: 0.12,
               clearcoatRoughness: 0.7,
-              transparent: true,
+              transparent: false,        // only true during opacity transitions
               opacity: 1.0,
+              side: THREE.DoubleSide,    // render inner crown — fixes "page bg through hat"
+              depthWrite: true,
             });
             // Preserve any existing texture maps
             if (oldMat && oldMat.map) { physMat.map = oldMat.map; }
@@ -243,8 +245,10 @@
     );
 
     // ============================================================
-    // 6. CHEST
+    // 6. CHEST — DISABLED (will be replaced by scroll-bound video)
+    // To re-enable: uncomment the loader.load block below.
     // ============================================================
+    /*  CHEST GLB load disabled — Week 4 video integration pending
     loader.load(
       'assets/models/treasure-chest.glb',
       (gltf) => {
@@ -344,6 +348,7 @@
       undefined,
       (e) => console.warn('[scene] chest load failed:', e)
     );
+    */ // END chest disabled block
 
     // ============================================================
     // 7. TULIPS — foreground/midground flowers (the Perplexity moss feel)
@@ -849,6 +854,7 @@
       hat.traverse((c) => {
         if (c.isMesh && c.material) {
           c.material.opacity = op;
+          c.material.transparent = op < 0.999;
         }
       });
       setHatWire(wire);
@@ -983,6 +989,10 @@
       finalMesh.material.uniforms.tDiffuse.value = renderTarget.texture;
       finalMesh.material.uniforms.tBloom.value = bloomTarget.texture;
       finalMesh.material.uniforms.uTime.value = tt;
+      // Fade vignette + bloom at closer so dark gradient doesn't block Luffy
+      const closerFade = sp > 0.92 ? Math.max(0, 1 - (sp - 0.92) / 0.04) : 1;
+      finalMesh.material.uniforms.uVignette.value = 0.85 * closerFade;
+      finalMesh.material.uniforms.uBloomI.value = 0.6 * (0.3 + 0.7 * closerFade);
       renderer.setRenderTarget(null);
       renderer.clear();
       const finalScene = new THREE.Scene();

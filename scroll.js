@@ -436,7 +436,15 @@
   })();
 
   // ============================================================
-  // 13. CLOSER — Luffy frame crossfade
+  // 13. CLOSER — Luffy frame crossfade + HAKI AURA
+  //
+  // Haki = Conqueror's Haki visual reference:
+  //   - Dark pressure aura around the user (translucent black-violet)
+  //   - Radial shockwave pulses propagating outward
+  //   - Thin lightning arcs flickering briefly, sparse, dark violet/black
+  //
+  // Built as: canvas (pressure wave painted per frame) + SVG (lightning arcs
+  // with regenerated paths every ~200-400ms). Both layered behind Luffy.
   // ============================================================
   (function () {
     const closer = document.getElementById('contact');
@@ -451,6 +459,130 @@
       requestAnimationFrame(check);
     }
     check();
+
+    // ── HAKI AURA renderer ──
+    const canvas = document.getElementById('hakiAura');
+    const arcsSvg = document.getElementById('hakiArcs');
+    if (!canvas || !arcsSvg) return;
+    const ctx = canvas.getContext('2d');
+    let canvasW = 0, canvasH = 0;
+    function sizeCanvas() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width  = (canvasW = r.width)  * dpr;
+      canvas.height = (canvasH = r.height) * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    sizeCanvas();
+    window.addEventListener('resize', sizeCanvas);
+
+    // Pressure wave state — outgoing ripples from center
+    // Each ripple: { radius, alpha, born_at, life }
+    const ripples = [];
+    let lastRipple = 0;
+    function spawnRipple(now) {
+      ripples.push({
+        radius: 8,
+        alpha: 0.55,
+        born: now,
+        life: 2200,            // ms — slow propagation, feels weighty
+        speed: 0.32 + Math.random() * 0.15,  // px/ms
+      });
+    }
+
+    // Lightning arcs: 3 SVG path elements. We regenerate their `d` attr every
+    // 200-450ms with a fresh ragged path. Looks like real flickering plasma.
+    const arcEls = arcsSvg.querySelectorAll('.arc');
+    const arcLastUpdate = [0, 0, 0];
+    const arcNextDelay  = [180, 220, 260];
+    function makeRaggedArc() {
+      // Start from radial direction around center (200,200), travel outward
+      const cx = 200, cy = 200;
+      const angle = Math.random() * Math.PI * 2;
+      const length = 80 + Math.random() * 110;
+      const startR = 70 + Math.random() * 20;   // arcs start outside Luffy silhouette
+      const segs = 6 + Math.floor(Math.random() * 4);
+      let x = cx + Math.cos(angle) * startR;
+      let y = cy + Math.sin(angle) * startR;
+      let path = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+      const stepLen = length / segs;
+      // Drift angle slightly each segment for organic curve
+      let curAngle = angle;
+      for (let i = 0; i < segs; i++) {
+        curAngle += (Math.random() - 0.5) * 0.9;
+        x += Math.cos(curAngle) * stepLen;
+        y += Math.sin(curAngle) * stepLen;
+        // Add jagged perpendicular offsets
+        const perp = curAngle + Math.PI / 2;
+        const jx = x + Math.cos(perp) * (Math.random() - 0.5) * 12;
+        const jy = y + Math.sin(perp) * (Math.random() - 0.5) * 12;
+        path += ` L${jx.toFixed(1)} ${jy.toFixed(1)}`;
+      }
+      return path;
+    }
+
+    function paint(now) {
+      if (closer.classList.contains('caught')) {
+        // Spawn a ripple every 800-1200ms
+        if (now - lastRipple > 900) {
+          spawnRipple(now);
+          lastRipple = now;
+        }
+
+        // Update + render ripples
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        const centerX = canvasW / 2;
+        const centerY = canvasH / 2;
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          const age = now - rp.born;
+          if (age > rp.life) { ripples.splice(i, 1); continue; }
+          const t = age / rp.life;
+          const radius = rp.radius + age * rp.speed;
+          const alpha = rp.alpha * (1 - t) * (1 - t);   // fade out quadratic
+          // Multi-layer concentric ring — gives pressure-wave feel, not solid disc
+          const grad = ctx.createRadialGradient(centerX, centerY, radius * 0.85, centerX, centerY, radius * 1.05);
+          grad.addColorStop(0,    `rgba(10, 4, 18, 0)`);
+          grad.addColorStop(0.4,  `rgba(20, 6, 30, ${alpha * 0.4})`);
+          grad.addColorStop(0.7,  `rgba(35, 10, 45, ${alpha})`);
+          grad.addColorStop(1.0,  `rgba(10, 4, 18, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, radius * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Persistent dark aura around Luffy — pulsing
+        const pulse = 0.7 + Math.sin(now * 0.003) * 0.18;
+        const auraGrad = ctx.createRadialGradient(
+          centerX, centerY, canvasW * 0.08,
+          centerX, centerY, canvasW * 0.42
+        );
+        auraGrad.addColorStop(0,   `rgba(15, 5, 25, ${0.45 * pulse})`);
+        auraGrad.addColorStop(0.5, `rgba(25, 8, 35, ${0.25 * pulse})`);
+        auraGrad.addColorStop(1,   `rgba(10, 4, 18, 0)`);
+        ctx.fillStyle = auraGrad;
+        ctx.fillRect(0, 0, canvasW, canvasH);
+
+        // Lightning arcs — regenerate paths on staggered intervals
+        for (let i = 0; i < arcEls.length; i++) {
+          if (now - arcLastUpdate[i] > arcNextDelay[i]) {
+            arcEls[i].setAttribute('d', makeRaggedArc());
+            arcLastUpdate[i] = now;
+            arcNextDelay[i] = 180 + Math.random() * 380;
+            // Flicker opacity briefly
+            arcEls[i].style.opacity = 0.5 + Math.random() * 0.5;
+          } else {
+            // Fade out between bursts
+            const fadeT = (now - arcLastUpdate[i]) / arcNextDelay[i];
+            arcEls[i].style.opacity = Math.max(0, (1 - fadeT) * 0.85);
+          }
+        }
+      }
+      requestAnimationFrame(paint);
+    }
+    requestAnimationFrame(paint);
   })();
 
   // ============================================================
