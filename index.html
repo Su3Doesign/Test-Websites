@@ -482,7 +482,7 @@
       <div class="inf-current glass-pill">
         <span class="glass-refract"></span>
         <span class="glass-specular"></span>
-        <span class="pill-content"><span id="infCurrentName">Drag to explore</span></span>
+        <span class="pill-content"><span id="infCurrentName">Drag to explore · Click any card to expand</span></span>
       </div>
       <div class="inf-dropdown" id="infDropdown">
         <button class="inf-dropdown-trigger glass-pill" data-cursor="link" id="infDropdownTrigger">
@@ -497,9 +497,26 @@
           <div class="glass-content" id="infDropdownContent"></div>
         </div>
       </div>
+      <button class="inf-autoplay-toggle glass-pill" id="infAutoplayToggle" data-cursor="link" title="Toggle video autoplay">
+        <span class="glass-refract"></span>
+        <span class="glass-specular"></span>
+        <span class="pill-content"><span class="ap-dot"></span><span class="ap-label">AUTOPLAY</span></span>
+      </button>
     </div>
     <div class="inf-world" id="infWorld"></div>
     <div class="inf-cursor" id="infCursor" aria-hidden="true"></div>
+
+    <!-- Expand overlay — click card → horizontal preview strip of brand row -->
+    <div class="inf-expand-overlay" id="infExpandOverlay" aria-hidden="true">
+      <div class="inf-expand-header">
+        <div>
+          <div class="inf-expand-name" id="infExpandName"></div>
+          <div class="inf-expand-count" id="infExpandCount"></div>
+        </div>
+        <button class="inf-expand-close" id="infExpandClose" data-cursor="link" aria-label="Close preview">✕</button>
+      </div>
+      <div class="inf-expand-strip" id="infExpandStrip"></div>
+    </div>
   </div>
 </section>
 

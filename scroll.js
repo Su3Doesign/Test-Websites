@@ -574,25 +574,54 @@
     const CARD_H = 390;   // 2:3 vertical
     const COL_GAP = 18;   // tight gaps per halfof8
     const ROW_GAP = 60;   // breathing between rows
-    const MIN_ROW_CARDS = 10; // loop short rows so grid never has blank bands
+    const SMALL_THRESHOLD = 4; // brands with ≤4 files get clubbed into shared rows
 
-    // Build world — one horizontal band per brand, cards are individual files
-    const rowData = []; // { brand, startX, startY, cards[] }
+    // Build rows: large brands stand alone, small brands share rows
+    // No content repetition. No padding. Sparse rows are solved by clubbing.
+    const largeBrands = BRANDS.filter(b => b.files.length > SMALL_THRESHOLD);
+    const smallBrands = BRANDS.filter(b => b.files.length <= SMALL_THRESHOLD);
+
+    // Group small brands into shared rows (~10 cards per shared row)
+    const sharedRows = [];
+    {
+      let bucket = [];
+      let bucketCount = 0;
+      smallBrands.forEach(b => {
+        bucket.push(b);
+        bucketCount += b.files.length;
+        if (bucketCount >= 8) {
+          sharedRows.push(bucket);
+          bucket = [];
+          bucketCount = 0;
+        }
+      });
+      if (bucket.length) sharedRows.push(bucket);
+    }
+
+    // Final row order: large brands first, then shared rows
+    const ROWS = [
+      ...largeBrands.map(b => [b]),
+      ...sharedRows,
+    ];
+
+    // Build world — one horizontal band per row, cards are individual files
+    const rowData = []; // { brands[], startX, startY, cards[], totalWidth }
     const allCards = [];
 
-    BRANDS.forEach((b, ri) => {
-      // Pad short rows by repeating files until MIN_ROW_CARDS reached
-      const files = [...b.files];
-      while (files.length < MIN_ROW_CARDS) {
-        files.push(...b.files.slice(0, MIN_ROW_CARDS - files.length));
-      }
+    ROWS.forEach((brandsInRow, ri) => {
+      // Flatten files from all brands in this row, preserve which brand each file belongs to
+      const rowFiles = [];
+      brandsInRow.forEach(b => {
+        b.files.forEach(f => rowFiles.push({ ...f, brand: b }));
+      });
 
-      // Offset alternating rows slightly for halfof8 "staggered" feel
-      const rowStartX = -(files.length * (CARD_W + COL_GAP)) / 2;
-      const rowY = ri * (CARD_H + ROW_GAP) - ((BRANDS.length - 1) * (CARD_H + ROW_GAP)) / 2;
+      const totalWidth = rowFiles.length * (CARD_W + COL_GAP);
+      const rowStartX = -totalWidth / 2;
+      const rowY = ri * (CARD_H + ROW_GAP) - ((ROWS.length - 1) * (CARD_H + ROW_GAP)) / 2;
 
-      const brandCards = [];
-      files.forEach((f, ci) => {
+      const rowCards = [];
+      rowFiles.forEach((f, ci) => {
+        const b = f.brand;
         const el = document.createElement('a');
         el.className = 'inf-card';
         el.style.setProperty('--brand', b.brand);
@@ -617,16 +646,40 @@
           <div class="scrim"></div>
           <div class="meta">
             <span class="brand">${b.name}</span>
-            <span class="role">${ci + 1 <= b.files.length ? b.group : '↻'}</span>
+            <span class="role">${b.group}</span>
           </div>`;
 
         el.style.left = lx + 'px';
         el.style.top  = rowY + 'px';
         world.appendChild(el);
-        brandCards.push({ el, lx, rowY, brand: b });
-        allCards.push({ el, lx, rowY, brand: b, ri, ci });
+        rowCards.push({ el, lx, rowY, brand: b, file: f });
+        allCards.push({ el, lx, rowY, brand: b, file: f, ri, ci });
       });
-      rowData.push({ brand: b, startX: rowStartX, startY: rowY, cards: brandCards });
+      rowData.push({ brands: brandsInRow, startX: rowStartX, startY: rowY, cards: rowCards, totalWidth });
+    });
+
+    // ── Infinite tiling: compute world bounds + duplicate ghost tiles ──
+    const maxRowW = Math.max(...rowData.map(r => r.totalWidth)) + COL_GAP;
+    const totalH  = ROWS.length * (CARD_H + ROW_GAP);
+    const WORLD_W = maxRowW;
+    const WORLD_H = totalH;
+
+    // Clone the entire world content as 8 ghost tiles around the original
+    // (TL, T, TR, L, R, BL, B, BR) — gives seamless infinite wrap in both axes
+    const worldOriginal = world.innerHTML;
+    const ghostOffsets = [
+      { dx: -WORLD_W, dy: -WORLD_H }, { dx: 0, dy: -WORLD_H }, { dx:  WORLD_W, dy: -WORLD_H },
+      { dx: -WORLD_W, dy:        0 },                          { dx:  WORLD_W, dy:        0 },
+      { dx: -WORLD_W, dy:  WORLD_H }, { dx: 0, dy:  WORLD_H }, { dx:  WORLD_W, dy:  WORLD_H },
+    ];
+    ghostOffsets.forEach(({ dx, dy }) => {
+      const ghost = document.createElement('div');
+      ghost.className = 'inf-world-ghost';
+      ghost.style.cssText = `position:absolute; left:${dx}px; top:${dy}px; pointer-events:none; opacity:0.92;`;
+      ghost.innerHTML = worldOriginal;
+      // Strip data-cursor + click handlers from ghosts (interaction stays on originals)
+      ghost.querySelectorAll('[data-cursor]').forEach(el => el.removeAttribute('data-cursor'));
+      world.appendChild(ghost);
     });
 
     // ── Drag / momentum state ──────────────────────────────────────────
@@ -694,7 +747,16 @@
         const d = Math.hypot(curX - cx2, curY - cy2);
         if (d < bestD) { bestD = d; best = c; }
       });
-      allCards.forEach((c) => c.el.classList.toggle('hot', c === best && bestD < 200));
+      allCards.forEach((c) => {
+        const isHot = (c === best && bestD < 200);
+        c.el.classList.toggle('hot', isHot);
+        // Sibling dim: if best exists, dim other cards in same row
+        if (best && bestD < 200) {
+          c.el.classList.toggle('dim', !isHot && c.ri === best.ri);
+        } else {
+          c.el.classList.remove('dim');
+        }
+      });
       if (best && bestD < 200) {
         if (cur) cur.classList.add('over');
         if (nameEl) {
@@ -795,7 +857,13 @@
         driftX += velX;
         driftY += velY;
       }
-      world.style.transform = `translate(-50%, -50%) translate(${driftX.toFixed(1)}px, ${driftY.toFixed(1)}px)`;
+      // Infinite tile wrap — keeps drift values bounded so float precision stays clean
+      // and ghost tiles cover the visible band in all directions
+      const wrapX = ((driftX % WORLD_W) + WORLD_W) % WORLD_W;
+      const wrapY = ((driftY % WORLD_H) + WORLD_H) % WORLD_H;
+      const renderX = wrapX > WORLD_W / 2 ? wrapX - WORLD_W : wrapX;
+      const renderY = wrapY > WORLD_H / 2 ? wrapY - WORLD_H : wrapY;
+      world.style.transform = `translate(-50%, -50%) translate(${renderX.toFixed(1)}px, ${renderY.toFixed(1)}px)`;
       requestAnimationFrame(tick);
     }
     tick();
@@ -844,6 +912,20 @@
     if (dTrigger && dropdown) {
       dTrigger.addEventListener('click', (e) => { e.stopPropagation(); dropdown.classList.toggle('open'); });
       window.addEventListener('click', () => dropdown.classList.remove('open'));
+    }
+
+    // ── Autoplay toggle: pause/play all <video> elements in grid ──────
+    const autoplayBtn = document.getElementById('infAutoplayToggle');
+    if (autoplayBtn) {
+      let autoplayOn = true;
+      autoplayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        autoplayOn = !autoplayOn;
+        autoplayBtn.classList.toggle('off', !autoplayOn);
+        document.querySelectorAll('.inf-card video, .inf-expand-card video').forEach(v => {
+          if (autoplayOn) { v.play().catch(()=>{}); } else { v.pause(); }
+        });
+      });
     }
   })();
 

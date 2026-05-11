@@ -693,65 +693,49 @@
     scrollVelSmooth += (scrollVel - scrollVelSmooth) * 0.12;
 
     // ============= HAT JOURNEY (scroll-bound) =============
-    // Coaster dynamics: hat tumbles through 3D space like a physical object.
-    // Rotation is multi-axis — dominant axis shifts with travel direction.
-    // scrollVelSmooth drives tumble speed (fast scroll = faster tumble).
-    // Position transitions use smooth lerp across range boundaries — no hard snaps.
+    // FALLING-PAPER MOTION: rotation derives from motion, not from time.
+    // The hat moves through the scene like a sheet of paper drifting through air —
+    // gravity-biased descent + air resistance rotating the face as it travels.
+    // Position transitions use smoothstep across range boundaries (no teleports).
+    //
+    // PORTFOLIO PHASE (0.40 – 0.95): hat shrinks to wireframe ICON at top-right
+    // edge, slow ambient spin, while the page reads through projects/bibtex/etc.
+    // CLOSER PHASE (0.95 – 1.0): hat transforms back to full size + solid material,
+    // sails toward Luffy's hand position for the catch.
     if (hat) {
-      // COASTER TUMBLE — not a turntable spin.
-      // Think: hat rolling along its edge as it travels horizontally,
-      // with secondary axis wobble for organic feel.
-      // Base tumble accumulates naturally; scroll velocity amplifies it.
-      const tumblingSpeed = 0.22 + scrollVelSmooth * 0.018;
-      // Primary: Z-tilt (rolling effect as hat moves sideways)
-      const coasterZ = Math.sin(tt * tumblingSpeed * 0.7) * 0.25;
-      // Secondary: X rock (nodding motion as hat bobs)
-      const coasterX = Math.sin(tt * tumblingSpeed * 0.45 + 1.2) * 0.14;
-      // Tertiary: Y rotation (slow identity spin, much slower than before)
-      const coasterY = tt * 0.08 + scrollVelSmooth * 0.006;
-
       let posX = 0, posY = 0, posZ = 0;
       let scale = 1.4;
       let opacity = 1;
       let wire = false;
 
-      // Helper: smooth step interpolation for range-boundary transitions
       function smoothstep(edge0, edge1, x) {
         const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
         return t * t * (3 - 2 * t);
       }
 
       if (sp < 0.06) {
-        // HERO — hat floats top-right, gentle bob
-        posX = 1.4;
-        posY = 0.25 + float;
-        posZ = 0.2;
-        scale = 1.4;
+        // HERO — hat floats top-right
+        posX = 1.4; posY = 0.25 + float; posZ = 0.2; scale = 1.4;
       } else if (sp < 0.11) {
-        // HERO→CRAFT transition — arc through space (curves, not straight line)
+        // HERO→CRAFT transition — arc through space
         const t = smoothstep(0.06, 0.11, sp);
         posX = lerp(1.4, 0.0, t);
         posY = lerp(0.25, 0.85, t) + float;
-        posZ = lerp(0.2, -0.2, t);  // Z arc
+        posZ = lerp(0.2, -0.2, t);
         scale = lerp(1.4, 1.1, t);
       } else if (sp < 0.25) {
-        // CHEST sequence — hat descends into chest
+        // CHEST sequence — descent, hidden, re-emerge
         const t = (sp - 0.11) / 0.14;
         if (t < 0.45) {
-          // Phase 1: descent (slow, deliberate, eased)
           const ld = smoothstep(0, 0.45, t);
-          posX = Math.sin(ld * Math.PI * 0.3) * 0.3;  // slight arc inward
+          posX = Math.sin(ld * Math.PI * 0.3) * 0.3;
           posY = lerp(0.85, -0.6, easeOut(ld));
           posZ = lerp(-0.2, 0.1, ld);
           scale = lerp(1.1, 0.88, ld);
           opacity = 1;
         } else if (t < 0.72) {
-          // Phase 2: hat inside chest — completely hidden
-          posY = -0.8;
-          opacity = 0;
-          scale = 0.7;
+          posY = -0.8; opacity = 0; scale = 0.7;
         } else {
-          // Phase 3: hat rises from wreckage
           const ld = smoothstep(0.72, 1.0, t);
           posX = lerp(0.0, 0.0, ld);
           posY = lerp(-0.8, 0.3, easeOut(ld));
@@ -760,72 +744,100 @@
           scale = lerp(0.7, 1.4, ld);
         }
       } else if (sp < 0.34) {
-        // FUDO MYO — hat parks top-right, watches the scene
-        const enter = smoothstep(0.25, 0.28, sp);  // smooth entry
+        // FUDO MYO — hat parks top-right
+        const enter = smoothstep(0.25, 0.28, sp);
         posX = lerp(0.0, 1.7, enter);
         posY = lerp(0.3, 0.85, enter) + float * 0.8;
         posZ = lerp(0.0, -1.0, enter);
         scale = lerp(1.4, 0.95, enter);
       } else if (sp < 0.40) {
-        // FUDO→PORTFOLIO — sweep back to center through Z
+        // FUDO→PORTFOLIO — sweep back to center, beginning to shrink
         const t = smoothstep(0.34, 0.40, sp);
         posX = lerp(1.7, 0.0, t);
-        posY = lerp(0.85, 0.15, t) + float * 0.5;
-        posZ = lerp(-1.0, 0.8, t);  // comes TOWARD camera dramatically
-        scale = lerp(0.95, 1.4, t);
-      } else if (sp < 0.48) {
-        // PORTFOLIO — hat splits into 3 wireframes sitting in the O's
-        const t = smoothstep(0.40, 0.48, sp);
-        posX = 0;
-        posY = lerp(0.15, 0.0, t) + float * 0.3;
-        posZ = lerp(0.8, 0.4, t);
-        scale = lerp(1.4, 1.6, easeOut(t));
-        wire = true;
-        // Fade out toward end of portfolio range
-        if (t > 0.75) opacity = 1 - smoothstep(0.75, 1.0, t);
-      } else if (sp < 0.58) {
-        // PORTFOLIO→ROMANCE DAWN — crosses to left, arc over top
-        const t = smoothstep(0.48, 0.58, sp);
-        posX = lerp(0.0, -1.7, t);
-        posY = lerp(0.0, 0.85, t) + Math.sin(t * Math.PI) * 0.6 + float;  // arc up
-        posZ = lerp(0.4, -0.8, t);
-        scale = lerp(1.6, 0.95, t);
-        opacity = t < 0.1 ? smoothstep(0, 0.1, t) : 1;  // fade in from portfolio
-      } else if (sp < 0.68) {
-        // KOI POND — hat drifts to right, contemplative
-        const enter = smoothstep(0.58, 0.62, sp);
-        posX = lerp(-1.7, 1.6, enter);
-        posY = lerp(0.85, 0.75, enter) + float * 0.6;
-        posZ = lerp(-0.8, -0.5, enter);
-        scale = lerp(0.95, 0.95, enter);
+        posY = lerp(0.85, 0.4, t) + float * 0.5;
+        posZ = lerp(-1.0, 0.0, t);
+        scale = lerp(0.95, 0.6, t);   // already shrinking toward icon size
       } else if (sp < 0.95) {
-        // PHILOSOPHY → SERVICES → STATEMENT — slow drift, diminishing
-        const t = smoothstep(0.68, 0.95, sp);
-        posX = 1.6 + Math.sin(t * Math.PI * 1.5) * 0.8;
-        posY = 0.75 - t * 0.8 + float * 0.5;
-        posZ = -0.5 - t * 0.5;
-        scale = lerp(0.95, 0.65, t);
-        opacity = lerp(1.0, 0.5, t);
+        // PORTFOLIO → STATEMENT — hat is a SMALL WIREFRAME ICON parked
+        // at top-right edge, slow ambient rotation only. Page reads through
+        // projects/bibtex/etc with the icon as a subtle persistent presence.
+        const t = smoothstep(0.40, 0.95, sp);
+        // Park position: top-right corner of viewport-equivalent in scene space
+        posX = lerp(0.0, 2.2, smoothstep(0.40, 0.45, sp));
+        posY = lerp(0.4, 1.4, smoothstep(0.40, 0.45, sp)) + float * 0.3;
+        posZ = lerp(0.0, -0.5, smoothstep(0.40, 0.45, sp));
+        // Settle to icon size and stay
+        scale = lerp(0.6, 0.32, smoothstep(0.40, 0.50, sp));
+        wire = true;
+        opacity = 1;
       } else {
-        // CLOSER — hat sails toward Luffy, fading
+        // CLOSER (0.95 – 1.0) — hat transforms back to FULL SIZE + SOLID,
+        // sails from top-right edge toward Luffy's hand position for the catch
         const t = smoothstep(0.95, 1.0, sp);
-        posX = lerp(0.8, 0.0, t);
-        posY = lerp(0.0, -0.3, t);
-        posZ = lerp(-1.0, -2.0, t);
-        opacity = 1 - t;
-        scale = lerp(0.65, 0.5, t);
+        // Transform: small icon at edge → full size moving toward catch point
+        // Catch point: roughly screen-bottom-right where Luffy stands in 2D layer
+        posX = lerp(2.2, 0.6, easeOut(t));
+        posY = lerp(1.4, -0.4, easeOut(t));
+        posZ = lerp(-0.5, 0.5, t);   // brings forward to camera
+        scale = lerp(0.32, 1.5, easeOut(t));   // GROWS back to full size
+        wire = t < 0.4;   // wireframe transitions to solid mid-flight
+        opacity = 1;
       }
 
       hat.position.set(posX, posY, posZ);
 
-      // Cursor parallax tilt on top of coaster tumble
-      const tiltX = mSmoothY * 0.06;
-      const tiltZ = mSmoothX * -0.06;
+      // ── FALLING-PAPER ROTATION ──
+      // Rotation derives from MOTION VECTOR, not from time spinning.
+      // Compute position delta this frame, smooth it, map to rotation axes.
+      if (!hat.userData.lastPos) {
+        hat.userData.lastPos = { x: posX, y: posY, z: posZ };
+        hat.userData.smoothVel = { x: 0, y: 0, z: 0 };
+        hat.userData.rotAccum = { x: 0, y: 0, z: 0 };
+      }
+      const lp = hat.userData.lastPos;
+      const sv = hat.userData.smoothVel;
+      const ra = hat.userData.rotAccum;
+      // Per-frame motion vector
+      const dvx = posX - lp.x;
+      const dvy = posY - lp.y;
+      const dvz = posZ - lp.z;
+      // Smooth velocity (low-pass filter to avoid jittery rotation)
+      sv.x += (dvx - sv.x) * 0.15;
+      sv.y += (dvy - sv.y) * 0.15;
+      sv.z += (dvz - sv.z) * 0.15;
+      lp.x = posX; lp.y = posY; lp.z = posZ;
+
+      // Map motion to rotation:
+      //   horizontal travel (X) → Z-axis edge-roll (paper rolling sideways)
+      //   vertical fall (Y) → X-axis face-flip (paper face-down/up)
+      //   depth travel (Z) → Y-axis spin (paper turning toward/away)
+      // Accumulate so rotation persists past the immediate motion frame
+      ra.z += sv.x * 1.8;
+      ra.x += sv.y * -2.2;       // negative because Y up = face flips backward
+      ra.y += sv.z * 1.4;
+      // Damp accumulated rotation back toward 0 when motion stops
+      ra.x *= 0.985;
+      ra.y *= 0.985;
+      ra.z *= 0.985;
+
+      // Ambient sway (very subtle, organic life when hat is still)
+      const swayX = Math.sin(tt * 0.6) * 0.04;
+      const swayZ = Math.sin(tt * 0.9 + 1.2) * 0.05;
+
+      // Special icon-mode rotation: when small wireframe at edge, slow spin
+      let iconY = 0;
+      if (sp >= 0.40 && sp < 0.95) {
+        iconY = tt * 0.18;   // slow ambient spin while parked
+      }
+
+      // Cursor parallax tilt (very subtle, additive)
+      const tiltX = mSmoothY * 0.04;
+      const tiltZ = mSmoothX * -0.04;
 
       hat.rotation.set(
-        coasterX + tiltX,
-        coasterY,
-        coasterZ + tiltZ
+        ra.x + swayX + tiltX,
+        ra.y + iconY,
+        ra.z + swayZ + tiltZ
       );
       hat.scale.setScalar(Math.max(0.1, scale));
       const op = clamp(opacity, 0, 1);

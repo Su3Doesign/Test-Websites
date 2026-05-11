@@ -1247,6 +1247,21 @@ em {
     0 0 100px -20px rgba(232, 181, 71, 0.12);
   z-index: 4;
 }
+.inf-card.dim {
+  opacity: 0.42;
+  filter: saturate(0.65);
+  transition: opacity 0.4s var(--ease-decel), filter 0.4s var(--ease-decel);
+}
+.inf-world-ghost {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0; left: 0;
+}
+.inf-world-ghost .inf-card {
+  pointer-events: none;
+  cursor: default;
+}
 .inf-card .media {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
@@ -1335,6 +1350,31 @@ em {
   margin-left: auto;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.65rem; color: var(--paper-soft); opacity: 0.5;
+}
+
+.inf-autoplay-toggle {
+  pointer-events: auto;
+  border: none;
+  cursor: none;
+  font-family: inherit;
+}
+.inf-autoplay-toggle .ap-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 8px rgba(184, 212, 112, 0.6);
+  margin-right: 0.5rem;
+  transition: background 0.3s var(--ease-decel), box-shadow 0.3s var(--ease-decel);
+}
+.inf-autoplay-toggle.off .ap-dot {
+  background: rgba(244, 236, 216, 0.3);
+  box-shadow: none;
+}
+.inf-autoplay-toggle.off .ap-label::after {
+  content: ' OFF';
+  color: var(--paper-soft);
+  opacity: 0.6;
 }
 
 /* ── Expand overlay — click card → inline preview strip ── */
