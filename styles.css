@@ -584,13 +584,15 @@ em {
 }
 .hero-title .name-bold {
   display: block;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800;
-  font-size: clamp(4rem, 12vw, 11rem);
+  font-family: 'Inter', 'Söhne', system-ui, sans-serif;
+  font-weight: 600;            /* not 800 — premium modernist sits at semibold */
+  font-size: clamp(4rem, 12.5vw, 12rem);
   color: var(--paper);
-  letter-spacing: -0.045em;
-  line-height: 0.9;
-  margin-top: -0.03em;
+  letter-spacing: -0.055em;    /* tighter, brand-tier */
+  line-height: 0.88;
+  margin-top: -0.02em;
+  font-feature-settings: 'ss01', 'cv11';  /* stylistic alternates for modern feel */
+  font-optical-sizing: auto;
 }
 
 .hero-tagline {
@@ -728,10 +730,11 @@ em {
    ============================================================ */
 .craft-pin {
   position: relative;
-  min-height: 480vh;
+  min-height: 560vh;
   background: var(--bg-current);
   transition: background 1.6s var(--ease-grade);
   --craft-progress: 0;
+  --craft-glow: 0;     /* separate from progress — only ramps after appearance */
 }
 .craft-pin .pin-stage {
   position: sticky; top: 0;
@@ -796,11 +799,11 @@ em {
   letter-spacing: -0.04em;
   line-height: 0.95;
   color: var(--paper);
-  transform: scale(calc(0.92 + var(--craft-progress) * 0.08));
+  transform: scale(calc(0.94 + var(--craft-glow) * 0.06));
   text-shadow:
-    0 0 calc(30px * var(--craft-progress))  rgba(244, 203, 106, calc(0.55 * var(--craft-progress))),
-    0 0 calc(80px * var(--craft-progress))  rgba(232, 181, 71, calc(0.34 * var(--craft-progress))),
-    0 0 calc(160px * var(--craft-progress)) rgba(232, 181, 71, calc(0.22 * var(--craft-progress)));
+    0 0 calc(30px * var(--craft-glow))  rgba(244, 203, 106, calc(0.55 * var(--craft-glow))),
+    0 0 calc(80px * var(--craft-glow))  rgba(232, 181, 71, calc(0.34 * var(--craft-glow))),
+    0 0 calc(160px * var(--craft-glow)) rgba(232, 181, 71, calc(0.22 * var(--craft-glow)));
 }
 .craft-glow-text em { color: var(--hat-gold); }
 .craft-glow-sub {
@@ -810,12 +813,12 @@ em {
   text-transform: uppercase;
   color: var(--hat-gold);
   margin-top: 2.4rem;
-  opacity: calc(0.75 * var(--craft-progress));
+  opacity: calc(0.75 * var(--craft-glow));
 }
 .craft-glow-bleed {
   position: absolute; inset: 0;
   background: radial-gradient(circle at 50% 50%, rgba(244, 203, 106, 0.22) 0%, transparent 55%);
-  opacity: var(--craft-progress);
+  opacity: var(--craft-glow);
   pointer-events: none;
   z-index: 1;
 }
@@ -915,7 +918,7 @@ em {
   display: block;
   transition: transform 0.8s var(--ease-decel);
 }
-.frame.f-wide { grid-column: span 6; aspect-ratio: 21/9; }
+.frame.f-wide { grid-column: span 6; aspect-ratio: 16/9; }
 .frame.f-half { grid-column: span 3; aspect-ratio: 4/3; }
 @media (max-width: 900px) {
   .frame.f-wide, .frame.f-half { grid-column: span 1; aspect-ratio: 4/3; }
@@ -1251,16 +1254,6 @@ em {
   opacity: 0.42;
   filter: saturate(0.65);
   transition: opacity 0.4s var(--ease-decel), filter 0.4s var(--ease-decel);
-}
-.inf-world-ghost {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0; left: 0;
-}
-.inf-world-ghost .inf-card {
-  pointer-events: none;
-  cursor: default;
 }
 .inf-card .media {
   position: absolute; inset: 0;

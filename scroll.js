@@ -257,19 +257,31 @@
       const total = craft.offsetHeight - window.innerHeight;
       const progress = Math.max(0, Math.min(1, -r.top / total));
 
-      // Glow ramps from scroll 35% to 90% — gives time for stage 1 to read
-      // before the world remembers begins blooming
+      // PROGRESS: drives stage-1 → stage-2 crossfade (CSS uses it for opacity)
+      // 0.00–0.30: stage-1 fully visible, no transition
+      // 0.30–0.50: stage-1 fades out
+      // 0.50–0.70: stage-2 fades in
+      // 0.70+: stage-2 fully visible
       let craftProgress = 0;
-      if (progress < 0.35) craftProgress = 0;
-      else if (progress < 0.90) {
-        const t = (progress - 0.35) / 0.55;
-        // Ease-in-out cubic so the glow ramp feels gradual, not linear
+      if (progress < 0.30) craftProgress = 0;
+      else if (progress < 0.70) {
+        const t = (progress - 0.30) / 0.40;
         craftProgress = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       } else craftProgress = 1;
 
-      craft.style.setProperty('--craft-progress', craftProgress.toFixed(3));
+      // GLOW: separate — only starts AFTER stage-2 is fully on screen
+      // 0.00–0.78: NO glow (stage-2 reads clean)
+      // 0.78–0.95: glow ramps from 0 to 1
+      // 0.95+: full bloom
+      let craftGlow = 0;
+      if (progress >= 0.78) {
+        const tg = Math.min(1, (progress - 0.78) / 0.17);
+        craftGlow = tg < 0.5 ? 2 * tg * tg : 1 - Math.pow(-2 * tg + 2, 2) / 2;
+      }
 
-      // Keep data-stage as legacy fallback (used by some other CSS)
+      craft.style.setProperty('--craft-progress', craftProgress.toFixed(3));
+      craft.style.setProperty('--craft-glow',     craftGlow.toFixed(3));
+
       const stage = craftProgress > 0.5 ? 'glow' : 'closed';
       if (craft.dataset.stage !== stage) craft.dataset.stage = stage;
 
@@ -658,28 +670,19 @@
       rowData.push({ brands: brandsInRow, startX: rowStartX, startY: rowY, cards: rowCards, totalWidth });
     });
 
-    // ── Infinite tiling: compute world bounds + duplicate ghost tiles ──
+    // ── Infinite tiling via per-card wrap (no DOM ghost clones) ──
+    // World dimensions computed from row layout. In tick loop, each card's
+    // visible position = ((basePos + drift) mod worldDim) - worldDim/2.
+    // Single DOM set, ~96 cards instead of 864. Major perf win.
     const maxRowW = Math.max(...rowData.map(r => r.totalWidth)) + COL_GAP;
     const totalH  = ROWS.length * (CARD_H + ROW_GAP);
     const WORLD_W = maxRowW;
     const WORLD_H = totalH;
 
-    // Clone the entire world content as 8 ghost tiles around the original
-    // (TL, T, TR, L, R, BL, B, BR) — gives seamless infinite wrap in both axes
-    const worldOriginal = world.innerHTML;
-    const ghostOffsets = [
-      { dx: -WORLD_W, dy: -WORLD_H }, { dx: 0, dy: -WORLD_H }, { dx:  WORLD_W, dy: -WORLD_H },
-      { dx: -WORLD_W, dy:        0 },                          { dx:  WORLD_W, dy:        0 },
-      { dx: -WORLD_W, dy:  WORLD_H }, { dx: 0, dy:  WORLD_H }, { dx:  WORLD_W, dy:  WORLD_H },
-    ];
-    ghostOffsets.forEach(({ dx, dy }) => {
-      const ghost = document.createElement('div');
-      ghost.className = 'inf-world-ghost';
-      ghost.style.cssText = `position:absolute; left:${dx}px; top:${dy}px; pointer-events:none; opacity:0.92;`;
-      ghost.innerHTML = worldOriginal;
-      // Strip data-cursor + click handlers from ghosts (interaction stays on originals)
-      ghost.querySelectorAll('[data-cursor]').forEach(el => el.removeAttribute('data-cursor'));
-      world.appendChild(ghost);
+    // Each card needs its base position stored — we'll write transforms in tick
+    allCards.forEach((c) => {
+      c.el.style.left = '0px';
+      c.el.style.top  = '0px';
     });
 
     // ── Drag / momentum state ──────────────────────────────────────────
@@ -701,11 +704,17 @@
     });
 
     let curX = 0, curY = 0;
+    let lastMoveT = 0;
     stage.addEventListener('pointermove', (e) => {
       const r = stage.getBoundingClientRect();
       curX = e.clientX - r.left;
       curY = e.clientY - r.top;
       if (cur) { cur.style.left = curX + 'px'; cur.style.top = curY + 'px'; }
+
+      // Throttle expensive work (tilt + hot detection) to 60fps
+      const now = performance.now();
+      if (now - lastMoveT < 16 && !dragging) return;
+      lastMoveT = now;
 
       if (!dragging) {
         // Edge glide: within 80px of stage edge → gentle autopan
@@ -720,43 +729,47 @@
         glideX = 0; glideY = 0;
       }
 
-      // Cards rotate to face cursor (perspective lean toward pointer)
-      const cxNorm = (curX / stageW()) * 2 - 1; // -1..1
-      const cyNorm = (curY / stageH()) * 2 - 1;
-      allCards.forEach((c) => {
-        const cr = c.el.getBoundingClientRect();
-        const r2 = stage.getBoundingClientRect();
-        const cardCx = cr.left - r2.left + cr.width / 2;
-        const cardCy = cr.top - r2.top + cr.height / 2;
-        const dx = (curX - cardCx) / stageW();
-        const dy = (curY - cardCy) / stageH();
-        const dist = Math.hypot(dx, dy);
-        const influence = Math.max(0, 1 - dist * 2.5);
-        const rotX = -dy * 12 * influence;
-        const rotY =  dx * 12 * influence;
-        c.el.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
-      });
-
-      // Find nearest card to cursor — glow + name display
+      // Cards rotate to face cursor — but only cards within an influence radius.
+      // Uses wrapX/wrapY from last tick (cached), avoids getBoundingClientRect.
+      const halfStageW = stageW() / 2;
+      const halfStageH = stageH() / 2;
+      // Cursor in world coordinates (relative to world center)
+      const cwX = curX - halfStageW;
+      const cwY = curY - halfStageH;
+      const TILT_RADIUS = 480;       // px from cursor — beyond this, no tilt
+      const TILT_MAX = 18;           // deg max rotation
       let best = null, bestD = Infinity;
-      allCards.forEach((c) => {
-        const cr = c.el.getBoundingClientRect();
-        const r2 = stage.getBoundingClientRect();
-        const cx2 = cr.left - r2.left + cr.width / 2;
-        const cy2 = cr.top - r2.top + cr.height / 2;
-        const d = Math.hypot(curX - cx2, curY - cy2);
+
+      for (let i = 0; i < allCards.length; i++) {
+        const c = allCards[i];
+        const wx = c.wrapX || 0;
+        const wy = c.wrapY || 0;
+        const dx = cwX - wx;
+        const dy = cwY - wy;
+        const d = Math.hypot(dx, dy);
         if (d < bestD) { bestD = d; best = c; }
-      });
-      allCards.forEach((c) => {
+        if (d > TILT_RADIUS) {
+          // Out of range — relax tilt smoothly toward 0
+          c.tiltRotX = (c.tiltRotX || 0) * 0.85;
+          c.tiltRotY = (c.tiltRotY || 0) * 0.85;
+        } else {
+          const influence = 1 - (d / TILT_RADIUS);
+          c.tiltRotX = -(dy / TILT_RADIUS) * TILT_MAX * influence;
+          c.tiltRotY =  (dx / TILT_RADIUS) * TILT_MAX * influence;
+        }
+      }
+
+      // Hot detection (closest card)
+      for (let i = 0; i < allCards.length; i++) {
+        const c = allCards[i];
         const isHot = (c === best && bestD < 200);
         c.el.classList.toggle('hot', isHot);
-        // Sibling dim: if best exists, dim other cards in same row
         if (best && bestD < 200) {
           c.el.classList.toggle('dim', !isHot && c.ri === best.ri);
         } else {
           c.el.classList.remove('dim');
         }
-      });
+      }
       if (best && bestD < 200) {
         if (cur) cur.classList.add('over');
         if (nameEl) {
@@ -840,30 +853,56 @@
     });
     expandStrip.addEventListener('pointerup', () => { sDragging = false; });
 
-    // ── Wheel inside stage: pan grid ──────────────────────────────────
+    // ── Wheel inside stage: pan grid (throttled, no velocity accumulation) ──
     stage.addEventListener('wheel', (e) => {
       if (expandOverlay.classList.contains('open')) return;
       e.preventDefault();
-      velX -= e.deltaX * 0.5;
-      velY -= e.deltaY * 0.5;
+      // Cap per-event delta (browsers send huge values for trackpad flicks)
+      const dx = Math.max(-40, Math.min(40, e.deltaX));
+      const dy = Math.max(-40, Math.min(40, e.deltaY));
+      // Translate directly to drift instead of accumulating velocity
+      driftX -= dx * 0.6;
+      driftY -= dy * 0.6;
     }, { passive: false });
 
     // ── Main animation loop ───────────────────────────────────────────
+    // Per-card infinite wrap. Each card's screen position computed from:
+    //   visiblePos = ((basePos + drift) mod worldDim) recentered around 0
+    // No ghost tiles. Velocity clamped so wheel/drag can't fling the world.
+    const VEL_MAX = 16;     // px/frame hard cap — prevents "rolling like anything"
+    const HALF_W = WORLD_W / 2;
+    const HALF_H = WORLD_H / 2;
     function tick() {
       if (!dragging) {
         velX += (glideX - velX) * 0.05;
         velY += (glideY - velY) * 0.05;
-        if (!curIn) { velX *= 0.95; velY *= 0.95; }
+        if (!curIn) { velX *= 0.92; velY *= 0.92; }
+        // Clamp velocity hard
+        if (velX >  VEL_MAX) velX =  VEL_MAX;
+        if (velX < -VEL_MAX) velX = -VEL_MAX;
+        if (velY >  VEL_MAX) velY =  VEL_MAX;
+        if (velY < -VEL_MAX) velY = -VEL_MAX;
         driftX += velX;
         driftY += velY;
       }
-      // Infinite tile wrap — keeps drift values bounded so float precision stays clean
-      // and ghost tiles cover the visible band in all directions
-      const wrapX = ((driftX % WORLD_W) + WORLD_W) % WORLD_W;
-      const wrapY = ((driftY % WORLD_H) + WORLD_H) % WORLD_H;
-      const renderX = wrapX > WORLD_W / 2 ? wrapX - WORLD_W : wrapX;
-      const renderY = wrapY > WORLD_H / 2 ? wrapY - WORLD_H : wrapY;
-      world.style.transform = `translate(-50%, -50%) translate(${renderX.toFixed(1)}px, ${renderY.toFixed(1)}px)`;
+
+      // Per-card wrapped positioning — single DOM set tiles infinitely
+      for (let i = 0; i < allCards.length; i++) {
+        const c = allCards[i];
+        // base + drift, wrapped into [-HALF_W..HALF_W], [-HALF_H..HALF_H]
+        let x = c.lx + driftX;
+        let y = c.rowY + driftY;
+        x = ((x % WORLD_W) + WORLD_W) % WORLD_W;
+        if (x > HALF_W) x -= WORLD_W;
+        y = ((y % WORLD_H) + WORLD_H) % WORLD_H;
+        if (y > HALF_H) y -= WORLD_H;
+        c.wrapX = x;
+        c.wrapY = y;
+        // Apply transform — combine wrap position + per-card cursor-tilt rot
+        const rx = c.tiltRotX || 0;
+        const ry = c.tiltRotY || 0;
+        c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+      }
       requestAnimationFrame(tick);
     }
     tick();

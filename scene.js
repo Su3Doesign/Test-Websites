@@ -786,9 +786,9 @@
 
       hat.position.set(posX, posY, posZ);
 
-      // ── FALLING-PAPER ROTATION ──
-      // Rotation derives from MOTION VECTOR, not from time spinning.
-      // Compute position delta this frame, smooth it, map to rotation axes.
+      // ── FALLING-PAPER ROTATION ── (smoothed for premium softness)
+      // Position deltas drive rotation, but heavy filtering keeps motion silky.
+      // Range-boundary jumps get absorbed by the low-pass filter.
       if (!hat.userData.lastPos) {
         hat.userData.lastPos = { x: posX, y: posY, z: posZ };
         hat.userData.smoothVel = { x: 0, y: 0, z: 0 };
@@ -797,42 +797,46 @@
       const lp = hat.userData.lastPos;
       const sv = hat.userData.smoothVel;
       const ra = hat.userData.rotAccum;
-      // Per-frame motion vector
       const dvx = posX - lp.x;
       const dvy = posY - lp.y;
       const dvz = posZ - lp.z;
-      // Smooth velocity (low-pass filter to avoid jittery rotation)
-      sv.x += (dvx - sv.x) * 0.15;
-      sv.y += (dvy - sv.y) * 0.15;
-      sv.z += (dvz - sv.z) * 0.15;
+      // Heavy low-pass — softer/slower rotation response, no jerk
+      sv.x += (dvx - sv.x) * 0.08;
+      sv.y += (dvy - sv.y) * 0.08;
+      sv.z += (dvz - sv.z) * 0.08;
+      // Clamp velocity so range-boundary teleports don't spike rotation
+      const maxV = 0.04;
+      sv.x = clamp(sv.x, -maxV, maxV);
+      sv.y = clamp(sv.y, -maxV, maxV);
+      sv.z = clamp(sv.z, -maxV, maxV);
       lp.x = posX; lp.y = posY; lp.z = posZ;
 
-      // Map motion to rotation:
-      //   horizontal travel (X) → Z-axis edge-roll (paper rolling sideways)
-      //   vertical fall (Y) → X-axis face-flip (paper face-down/up)
-      //   depth travel (Z) → Y-axis spin (paper turning toward/away)
-      // Accumulate so rotation persists past the immediate motion frame
-      ra.z += sv.x * 1.8;
-      ra.x += sv.y * -2.2;       // negative because Y up = face flips backward
-      ra.y += sv.z * 1.4;
-      // Damp accumulated rotation back toward 0 when motion stops
-      ra.x *= 0.985;
-      ra.y *= 0.985;
-      ra.z *= 0.985;
+      // Lower rotation gain — paper drifts, doesn't whip
+      ra.z += sv.x * 1.0;
+      ra.x += sv.y * -1.3;
+      ra.y += sv.z * 0.8;
+      // Stricter damping back to neutral when motion stops
+      ra.x *= 0.96;
+      ra.y *= 0.96;
+      ra.z *= 0.96;
+      // Hard clamp rotation accumulators so they can't drift unbounded
+      const maxR = 0.45;
+      ra.x = clamp(ra.x, -maxR, maxR);
+      ra.y = clamp(ra.y, -maxR, maxR);
+      ra.z = clamp(ra.z, -maxR, maxR);
 
-      // Ambient sway (very subtle, organic life when hat is still)
-      const swayX = Math.sin(tt * 0.6) * 0.04;
-      const swayZ = Math.sin(tt * 0.9 + 1.2) * 0.05;
+      // Softer ambient sway
+      const swayX = Math.sin(tt * 0.5) * 0.025;
+      const swayZ = Math.sin(tt * 0.7 + 1.2) * 0.03;
 
-      // Special icon-mode rotation: when small wireframe at edge, slow spin
+      // Slow icon-mode spin when parked at edge
       let iconY = 0;
       if (sp >= 0.40 && sp < 0.95) {
-        iconY = tt * 0.18;   // slow ambient spin while parked
+        iconY = tt * 0.14;
       }
 
-      // Cursor parallax tilt (very subtle, additive)
-      const tiltX = mSmoothY * 0.04;
-      const tiltZ = mSmoothX * -0.04;
+      const tiltX = mSmoothY * 0.03;
+      const tiltZ = mSmoothX * -0.03;
 
       hat.rotation.set(
         ra.x + swayX + tiltX,
